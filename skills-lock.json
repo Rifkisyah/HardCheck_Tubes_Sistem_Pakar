@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "skills": {
+    "design-it": {
+      "source": "registry:antigravity/design-it",
+      "commit_sha": "6e69f00a01898251c83e7b024444d82d70cc3b2c",
+      "digest": "sha256:b202690a0eec6c024b547048ae5eff1e645b6563a41d9ddad79b0cc130e034b3",
+      "agents": [
+        "codex"
+      ],
+      "mode": {
+        "codex": "canonical"
+      }
+    },
+    "find-a-skill": {
+      "source": "registry:skillmd/find-a-skill",
+      "digest": "sha256:548b3a322076c15cfba34546015d574f3d054ffa0aa9ea90821222393fe53713",
+      "agents": [
+        "codex"
+      ],
+      "mode": {
+        "codex": "canonical"
+      }
+    },
+    "frontend-design": {
+      "source": "registry:anthropic/frontend-design",
+      "commit_sha": "9d2f1ae187231d8199c64b5b762e1bdf2244733d",
+      "digest": "sha256:8e19406d20f4c276658d4fafbd090ddfe8252b3574c5a7baea4a3a2b27399c9c",
+      "agents": [
+        "codex"
+      ],
+      "mode": {
+        "codex": "canonical"
+      }
+    },
+    "laravel-security": {
+      "source": "registry:affaan-m/laravel-security",
+      "commit_sha": "4130457d674d2180c5af2c5f634f3cae4cbc6c4f",
+      "digest": "sha256:3905272baeb143800bb03103a08324aeaee9be6abcebb9f510a4f26b292e3319",
+      "agents": [
+        "codex"
+      ],
+      "mode": {
+        "codex": "canonical"
+      }
+    }
+  }
+}

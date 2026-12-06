@@ -1,0 +1,627 @@
+{
+    "source": {
+        "title": "Sistem Pakar Diagnosa Kerusakan Komputer Dengan Algoritma Certainty Factor Pada Lab ICT Budi Luhur",
+        "authors": "Juan Kalyzta; Mohammad Syafrullah",
+        "publication": "SKANIKA",
+        "publication_year": 2023,
+        "source_table": "Tabel 3",
+        "source_pages": "15–16",
+        "identifier": "SKANIKA 6(1), Januari 2023, hlm. 12–21",
+        "notes": "Nilai MB/MD diperiksa terhadap artikel. Enam rule K05 dikecualikan dari cakupan hardware; tindakan sumber tidak diimpor karena menunggu tinjauan keselamatan."
+    },
+    "components": [
+        {
+            "Kode": "KP01",
+            "Komponen": "Monitor",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor"
+        },
+        {
+            "Kode": "KP02",
+            "Komponen": "Memori (RAM)",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor; Ma'mun Johari dkk. (2023) - Forward Chaining"
+        },
+        {
+            "Kode": "KP03",
+            "Komponen": "Harddisk",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor"
+        },
+        {
+            "Kode": "KP04",
+            "Komponen": "VGA",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor; Ma'mun Johari dkk. (2023) - Forward Chaining (disebut di gejala G011)"
+        },
+        {
+            "Kode": "KP06",
+            "Komponen": "Power Supply (PSU)",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor; Ma'mun Johari dkk. (2023) - Forward Chaining"
+        },
+        {
+            "Kode": "KP07",
+            "Komponen": "Prosesor",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor; Ma'mun Johari dkk. (2023) - Forward Chaining"
+        },
+        {
+            "Kode": "KP08",
+            "Komponen": "Motherboard",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor; Ma'mun Johari dkk. (2023) - Forward Chaining"
+        },
+        {
+            "Kode": "KP09",
+            "Komponen": "Keyboard",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor"
+        },
+        {
+            "Kode": "KP10",
+            "Komponen": "Mouse",
+            "Sumber": "Kalyzta & Syafrullah (2023) - Certainty Factor"
+        }
+    ],
+    "damages": [
+        {
+            "code": "K01",
+            "component_code": "KP01",
+            "name": "Monitor Rusak",
+            "description": "Monitor tidak berfungsi dengan baik atau mati total"
+        },
+        {
+            "code": "K02",
+            "component_code": "KP02",
+            "name": "Memori Rusak",
+            "description": "Memori card/RAM tidak berfungsi dengan baik"
+        },
+        {
+            "code": "K03",
+            "component_code": "KP03",
+            "name": "Harddisk Rusak",
+            "description": "Harddisk tidak berfungsi dengan baik atau bad sector"
+        },
+        {
+            "code": "K04",
+            "component_code": "KP04",
+            "name": "VGA Rusak",
+            "description": "Graphic card tidak berfungsi/mati"
+        },
+        {
+            "code": "K06",
+            "component_code": "KP06",
+            "name": "Power Supply Rusak",
+            "description": "PSU tidak ada daya untuk menyalakan komputer"
+        },
+        {
+            "code": "K07",
+            "component_code": "KP07",
+            "name": "Prosesor Rusak",
+            "description": "Prosesor sudah tidak berfungsi dengan baik"
+        },
+        {
+            "code": "K08",
+            "component_code": "KP08",
+            "name": "Motherboard Rusak",
+            "description": "Slot dan port motherboard banyak yang tidak berfungsi"
+        },
+        {
+            "code": "K09",
+            "component_code": "KP09",
+            "name": "Keyboard Rusak",
+            "description": "Keyboard tidak terdeteksi / karakter input tidak bisa"
+        },
+        {
+            "code": "K10",
+            "component_code": "KP10",
+            "name": "Mouse Rusak",
+            "description": "Mouse tidak terdeteksi dan pointer tidak berjalan dengan baik"
+        }
+    ],
+    "symptoms": [
+        {
+            "code": "G01",
+            "question": "CPU hidup tapi tidak ada gambar tertampil di monitor"
+        },
+        {
+            "code": "G02",
+            "question": "Terdapat garis horisontal/vertikal di tengah monitor"
+        },
+        {
+            "code": "G03",
+            "question": "Tidak ada tampilan awal BIOS"
+        },
+        {
+            "code": "G04",
+            "question": "Muncul pesan error pada BIOS (isi pesan berbeda tiap kasus)"
+        },
+        {
+            "code": "G05",
+            "question": "Alarm BIOS berbunyi"
+        },
+        {
+            "code": "G06",
+            "question": "Terdengar suara aneh pada HDD"
+        },
+        {
+            "code": "G07",
+            "question": "Sering terjadi hang/crash saat menjalankan aplikasi"
+        },
+        {
+            "code": "G08",
+            "question": "Selalu scandisk ketika booting"
+        },
+        {
+            "code": "G09",
+            "question": "Muncul pesan error saat menjalankan aplikasi grafis"
+        },
+        {
+            "code": "G10",
+            "question": "Device driver tidak terdeteksi dalam device manager"
+        },
+        {
+            "code": "G11",
+            "question": "Tiba-tiba OS restart otomatis"
+        },
+        {
+            "code": "G12",
+            "question": "Muncul blue screen pada OS Windows (isi pesan berbeda tiap kasus)"
+        },
+        {
+            "code": "G13",
+            "question": "Muncul pesan error saat pertama OS di-load dari HD"
+        },
+        {
+            "code": "G14",
+            "question": "Tidak ada tanda-tanda sebagian/seluruh perangkat menyala"
+        },
+        {
+            "code": "G15",
+            "question": "Sering tiba-tiba mati tanpa sebab"
+        },
+        {
+            "code": "G16",
+            "question": "Muncul pesan Windows kekurangan memori"
+        },
+        {
+            "code": "G17",
+            "question": "Aplikasi berjalan lambat"
+        },
+        {
+            "code": "G18",
+            "question": "Kinerja grafis terasa sangat berat"
+        },
+        {
+            "code": "G19",
+            "question": "Device tidak terdeteksi dalam BIOS"
+        },
+        {
+            "code": "G20",
+            "question": "Informasi deteksi yang salah dalam BIOS"
+        },
+        {
+            "code": "G21",
+            "question": "Hanya sebagian perangkat yang bekerja"
+        },
+        {
+            "code": "G22",
+            "question": "Sebagian/seluruh karakter input mati"
+        },
+        {
+            "code": "G23",
+            "question": "Pointer mouse tidak merespon gerakan mouse"
+        },
+        {
+            "code": "G24",
+            "question": "Tampak blok hitam, gambar tidak simetris/acak"
+        },
+        {
+            "code": "G25",
+            "question": "Keluar bunyi beep panjang saat dinyalakan"
+        },
+        {
+            "code": "G26",
+            "question": "Tidak ada indikasi masuk power"
+        },
+        {
+            "code": "G27",
+            "question": "Mati total"
+        },
+        {
+            "code": "G28",
+            "question": "Keluar beep berulang-ulang"
+        },
+        {
+            "code": "G29",
+            "question": "Belum sampai Windows sudah restart lagi"
+        },
+        {
+            "code": "G30",
+            "question": "Respon lambat pada input"
+        },
+        {
+            "code": "G31",
+            "question": "Lampu indikator monitor berwarna merah"
+        },
+        {
+            "code": "G32",
+            "question": "Double klik pada mouse"
+        },
+        {
+            "code": "G33",
+            "question": "Lampu indikator mouse tidak menyala"
+        }
+    ],
+    "rules": [
+        {
+            "damage_code": "K01",
+            "symptom_code": "G01",
+            "mb": 0.8,
+            "md": 0.3,
+            "cf_expert": 0.5,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K01",
+            "symptom_code": "G02",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K01",
+            "symptom_code": "G24",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K01",
+            "symptom_code": "G31",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G01",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G04",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G07",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G16",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G17",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G25",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G28",
+            "mb": 0.7,
+            "md": 0.2,
+            "cf_expert": 0.5,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G30",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K02",
+            "symptom_code": "G31",
+            "mb": 0.8,
+            "md": 0.3,
+            "cf_expert": 0.5,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K03",
+            "symptom_code": "G06",
+            "mb": 1,
+            "md": 0,
+            "cf_expert": 1,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K03",
+            "symptom_code": "G08",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K03",
+            "symptom_code": "G13",
+            "mb": 0.7,
+            "md": 0.2,
+            "cf_expert": 0.5,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K03",
+            "symptom_code": "G17",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K03",
+            "symptom_code": "G19",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K03",
+            "symptom_code": "G29",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K04",
+            "symptom_code": "G01",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K04",
+            "symptom_code": "G09",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K04",
+            "symptom_code": "G10",
+            "mb": 0.7,
+            "md": 0.2,
+            "cf_expert": 0.5,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K04",
+            "symptom_code": "G12",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K04",
+            "symptom_code": "G17",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K04",
+            "symptom_code": "G18",
+            "mb": 0.9,
+            "md": 0.2,
+            "cf_expert": 0.7,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K04",
+            "symptom_code": "G31",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K06",
+            "symptom_code": "G11",
+            "mb": 0.6,
+            "md": 0.4,
+            "cf_expert": 0.2,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K06",
+            "symptom_code": "G14",
+            "mb": 0.9,
+            "md": 0.2,
+            "cf_expert": 0.7,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K06",
+            "symptom_code": "G15",
+            "mb": 0.7,
+            "md": 0.4,
+            "cf_expert": 0.3,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K06",
+            "symptom_code": "G26",
+            "mb": 0.9,
+            "md": 0.2,
+            "cf_expert": 0.7,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K06",
+            "symptom_code": "G27",
+            "mb": 0.9,
+            "md": 0.2,
+            "cf_expert": 0.7,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K07",
+            "symptom_code": "G01",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K07",
+            "symptom_code": "G03",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K07",
+            "symptom_code": "G04",
+            "mb": 0.8,
+            "md": 0.3,
+            "cf_expert": 0.5,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K07",
+            "symptom_code": "G05",
+            "mb": 0.9,
+            "md": 0.3,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K08",
+            "symptom_code": "G14",
+            "mb": 0.9,
+            "md": 0.2,
+            "cf_expert": 0.7,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K08",
+            "symptom_code": "G21",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K08",
+            "symptom_code": "G26",
+            "mb": 0.6,
+            "md": 0.2,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K08",
+            "symptom_code": "G27",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K09",
+            "symptom_code": "G10",
+            "mb": 0.8,
+            "md": 0.4,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K09",
+            "symptom_code": "G19",
+            "mb": 0.7,
+            "md": 0.4,
+            "cf_expert": 0.3,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K09",
+            "symptom_code": "G22",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K09",
+            "symptom_code": "G30",
+            "mb": 0.7,
+            "md": 0.3,
+            "cf_expert": 0.4,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K10",
+            "symptom_code": "G10",
+            "mb": 0.8,
+            "md": 0.2,
+            "cf_expert": 0.6,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K10",
+            "symptom_code": "G23",
+            "mb": 0.9,
+            "md": 0.1,
+            "cf_expert": 0.8,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K10",
+            "symptom_code": "G32",
+            "mb": 0.9,
+            "md": 0.2,
+            "cf_expert": 0.7,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        },
+        {
+            "damage_code": "K10",
+            "symptom_code": "G33",
+            "mb": 0.9,
+            "md": 0.2,
+            "cf_expert": 0.7,
+            "source_locator": "Tabel 3, hlm. 15–16"
+        }
+    ]
+}
