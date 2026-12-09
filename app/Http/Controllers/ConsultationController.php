@@ -6,6 +6,7 @@ use App\Models\DiagnosisSession;
 use App\Models\Symptom;
 use App\Services\ConsultationSymptomPresenter;
 use App\Services\DiagnosisService;
+use App\Support\AnswerScaleLabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
@@ -21,7 +22,11 @@ class ConsultationController extends Controller
         return redirect()->route('consultations.show', $session);
     }
 
-    public function show(DiagnosisSession $session, ConsultationSymptomPresenter $symptomPresenter): View|RedirectResponse
+    public function show(
+        DiagnosisSession $session,
+        ConsultationSymptomPresenter $symptomPresenter,
+        AnswerScaleLabel $answerScaleLabel,
+    ): View|RedirectResponse
     {
         Gate::authorize('view', $session);
 
@@ -45,6 +50,11 @@ class ConsultationController extends Controller
             'session' => $session,
             'symptoms' => $symptoms,
             'symptomPresenter' => $symptomPresenter,
+            'answerScaleOptions' => $session->version->answerScaleOptions()
+                ->where('cf_user', '>', 0)
+                ->orderBy('sort_order')
+                ->get(),
+            'answerScaleLabel' => $answerScaleLabel,
         ]);
     }
 
@@ -55,6 +65,8 @@ class ConsultationController extends Controller
         $validated = $request->validate([
             'selected_symptoms' => ['nullable', 'array', 'max:100'],
             'selected_symptoms.*' => ['required', 'integer', 'distinct'],
+            'answers' => ['nullable', 'array', 'max:100'],
+            'answers.*' => ['required', 'integer'],
             'reviewed' => ['accepted'],
         ]);
 
@@ -62,6 +74,7 @@ class ConsultationController extends Controller
             $session,
             $request->user(),
             $validated['selected_symptoms'] ?? [],
+            $validated['answers'] ?? [],
         );
 
         return redirect()->route('consultations.result', $session);

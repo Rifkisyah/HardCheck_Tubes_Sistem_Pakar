@@ -41,7 +41,7 @@ Skala pengguna pada rancangan awal mengikuti sembilan tingkat dari Tabel 4; alur
 | Solusi & keselamatan | Tindakan per hipotesis, tingkat kehati-hatian, review dan status publikasi |
 | Sumber pengetahuan | Bibliografi, tabel/halaman, kutipan internal, tautan dan batas penggunaan |
 | Basis pengetahuan | Versi draft/published/retired; matriks aturan MB/MD; validasi; preview dan publish |
-| Input konsultasi | Checkbox gejala yang dialami; pilihan aktif dihitung CF_user +1 |
+| Input konsultasi | Checkbox gejala membuka pilihan tingkat keyakinan positif dari skala versi aktif; CF_user diambil di server |
 | Konsultasi | Pilih gejala yang dialami, review, kirim, tampilkan hasil dan status proses |
 | Inferensi CF | Hitung kontribusi dan gabung per hipotesis secara deterministik |
 | Forward Chaining | Menurunkan dugaan kerusakan otomatis dari gejala yang dipilih dan menyimpan trace aturan; sumber saat ini hanya mencakup relasi langsung gejala → dugaan kerusakan |

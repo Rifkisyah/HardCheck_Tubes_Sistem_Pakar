@@ -6,6 +6,7 @@ use App\Models\DamageHypothesis;
 use App\Models\DiagnosisSession;
 use App\Models\KnowledgeBaseVersion;
 use App\Models\User;
+use App\Support\AnswerScaleLabel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -15,6 +16,7 @@ class DiagnosisService
         private readonly CertaintyFactorCalculator $calculator,
         private readonly ForwardChainingEngine $forwardChainingEngine,
         private readonly ConsultationSymptomPresenter $symptomPresenter,
+        private readonly AnswerScaleLabel $answerScaleLabel,
     ) {}
 
     public function start(User $user): DiagnosisSession
@@ -37,14 +39,18 @@ class DiagnosisService
         ]);
     }
 
-    /** @param list<int|string> $selectedSymptomIds */
+    /**
+     * @param list<int|string> $selectedSymptomIds
+     * @param array<int|string, int|string> $answerOptionIdsBySymptomId
+     */
     public function submit(
         DiagnosisSession $session,
         User $user,
         array $selectedSymptomIds,
+        array $answerOptionIdsBySymptomId,
     ): DiagnosisSession
     {
-        return DB::transaction(function () use ($session, $user, $selectedSymptomIds): DiagnosisSession {
+        return DB::transaction(function () use ($session, $user, $selectedSymptomIds, $answerOptionIdsBySymptomId): DiagnosisSession {
             $lockedSession = DiagnosisSession::query()
                 ->whereBelongsTo($user)
                 ->lockForUpdate()
@@ -80,6 +86,51 @@ class DiagnosisService
                 }
             }
 
+            $normalizedAnswerOptionIds = [];
+
+            foreach ($answerOptionIdsBySymptomId as $symptomId => $answerOptionId) {
+                if (! is_numeric($symptomId) || ! is_numeric($answerOptionId)) {
+                    throw ValidationException::withMessages([
+                        'answers' => 'Pilih tingkat pengalaman untuk setiap gejala yang dicentang.',
+                    ]);
+                }
+
+                $normalizedAnswerOptionIds[(int) $symptomId] = (int) $answerOptionId;
+            }
+
+            $selectedSymptomKeys = $normalizedSymptomIds->sort()->values()->all();
+            $answerSymptomKeys = collect(array_keys($normalizedAnswerOptionIds))->sort()->values()->all();
+
+            if ($selectedSymptomKeys !== $answerSymptomKeys) {
+                throw ValidationException::withMessages([
+                    'answers' => 'Pilih satu tingkat pengalaman untuk setiap gejala yang dicentang.',
+                ]);
+            }
+
+            $answerOptionsById = $version->answerScaleOptions()
+                ->whereIn('id', array_values($normalizedAnswerOptionIds))
+                ->where('cf_user', '>', 0)
+                ->get()
+                ->keyBy('id');
+
+            $hasInvalidAnswerOption = collect($normalizedAnswerOptionIds)
+                ->contains(fn (int $answerOptionId): bool => ! $answerOptionsById->has($answerOptionId));
+
+            if ($hasInvalidAnswerOption) {
+                throw ValidationException::withMessages([
+                    'answers' => 'Salah satu tingkat pengalaman tidak tersedia untuk konsultasi ini. Muat ulang halaman lalu pilih kembali.',
+                ]);
+            }
+
+            $cfUserBySymptomId = [];
+            $answerLabelBySymptomId = [];
+
+            foreach ($normalizedAnswerOptionIds as $symptomId => $answerOptionId) {
+                $answerOption = $answerOptionsById->get($answerOptionId);
+                $cfUserBySymptomId[$symptomId] = (float) $answerOption->cf_user;
+                $answerLabelBySymptomId[$symptomId] = $this->answerScaleLabel->display($answerOption);
+            }
+
             $symptoms = $version->knowledgeRules()
                 ->whereIn('symptom_id', $normalizedSymptomIds->all())
                 ->with('symptom')
@@ -92,8 +143,8 @@ class DiagnosisService
             foreach ($symptoms as $symptom) {
                 $lockedSession->answers()->create([
                     'symptom_id' => $symptom->id,
-                    'label_snapshot' => 'Gejala dialami',
-                    'cf_user' => 1.0,
+                    'label_snapshot' => $answerLabelBySymptomId[$symptom->id],
+                    'cf_user' => $cfUserBySymptomId[$symptom->id],
                     'question_snapshot' => $this->symptomPresenter->label($symptom->code, $symptom->question),
                 ]);
             }
@@ -114,9 +165,9 @@ class DiagnosisService
             foreach ($rules as $rule) {
                 $contributionsByDamage[$rule->damage_hypothesis_id][] = [
                     'rule' => $rule,
-                    'cf_user' => 1.0,
+                    'cf_user' => $cfUserBySymptomId[$rule->symptom_id],
                     'cf_evidence' => $this->calculator->calculateEvidence(
-                        1.0,
+                        $cfUserBySymptomId[$rule->symptom_id],
                         (float) $rule->cf_expert,
                     ),
                 ];

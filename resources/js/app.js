@@ -10,6 +10,12 @@ if (selectionForm) {
     const symptomSearch = selectionForm.querySelector('[data-symptom-search]');
     const symptomMatchCount = selectionForm.querySelector('[data-symptom-match-count]');
     const symptomNoMatch = selectionForm.querySelector('[data-symptom-no-match]');
+    const symptomItems = Array.from(selectionForm.querySelectorAll('[data-symptom-option-item]'));
+    const answerOptions = Array.from(selectionForm.querySelectorAll('[data-answer-option]'));
+    const initialSelectedOrders = symptomItems
+        .map((item) => Number(item.dataset.selectedOrder))
+        .filter(Number.isFinite);
+    let selectionSequence = initialSelectedOrders.length > 0 ? Math.max(...initialSelectedOrders) + 1 : 0;
 
     const normalizeSearchText = (value) => value
         .normalize('NFD')
@@ -21,27 +27,54 @@ if (selectionForm) {
         let visibleCount = 0;
 
         symptomOptions.forEach((option) => {
-            const label = option.closest('[data-symptom-option-label]');
+            const item = option.closest('[data-symptom-option-item]');
             const searchableText = normalizeSearchText([
                 option.dataset.symptomQuestion,
                 option.dataset.symptomExplanation,
             ].join(' '));
             const matches = searchText === '' || searchableText.includes(searchText);
 
-            label.hidden = !matches;
+            item.hidden = !matches && !option.checked;
             visibleCount += matches ? 1 : 0;
         });
 
-        symptomMatchCount.textContent = `${visibleCount} gejala ditemukan`;
-        symptomNoMatch.classList.toggle('hidden', visibleCount > 0);
+        symptomMatchCount.textContent = visibleCount === 0 && symptomOptions.some((option) => option.checked)
+            ? 'Tidak ada gejala lain yang cocok · pilihan Anda tetap ditampilkan'
+            : `${visibleCount} gejala ditemukan`;
+        symptomNoMatch.classList.toggle('hidden', visibleCount > 0 || symptomOptions.some((option) => option.checked));
+    };
+
+    const reorderSymptoms = () => {
+        const orderedItems = [...symptomItems].sort((left, right) => {
+            const leftSelectedOrder = left.dataset.selectedOrder;
+            const rightSelectedOrder = right.dataset.selectedOrder;
+            const leftSelected = leftSelectedOrder !== undefined;
+            const rightSelected = rightSelectedOrder !== undefined;
+
+            if (leftSelected && rightSelected) {
+                return Number(leftSelectedOrder) - Number(rightSelectedOrder);
+            }
+
+            if (leftSelected !== rightSelected) {
+                return leftSelected ? -1 : 1;
+            }
+
+            return Number(left.dataset.originalOrder) - Number(right.dataset.originalOrder);
+        });
+
+        orderedItems.forEach((item) => symptomOptions[0].closest('fieldset').append(item));
     };
 
     const updateSelectedSymptoms = () => {
-        const selected = symptomOptions.filter((option) => option.checked);
+        const itemOrder = new Map(symptomItems.map((item, index) => [item, index]));
+        const selected = symptomOptions
+            .filter((option) => option.checked)
+            .sort((left, right) => itemOrder.get(left.closest('[data-symptom-option-item]'))
+                - itemOrder.get(right.closest('[data-symptom-option-item]')));
         selectedCount.textContent = String(selected.length);
         summary.textContent = selected.length === 1
-            ? '1 gejala dipilih. Gejala terpilih akan dihitung sebagai bukti positif.'
-            : `${selected.length} gejala dipilih. Gejala terpilih akan dihitung sebagai bukti positif.`;
+            ? '1 gejala dipilih. Pastikan tingkat pengalaman sudah dipilih.'
+            : `${selected.length} gejala dipilih. Pastikan tingkat pengalaman sudah dipilih untuk semuanya.`;
         selectedList.replaceChildren();
 
         if (selected.length === 0) {
@@ -55,13 +88,42 @@ if (selectionForm) {
         selected.forEach((option) => {
             const item = document.createElement('li');
             item.className = 'clay-recessed-panel p-4 text-sm font-medium text-[#1E293B]';
-            item.textContent = option.dataset.symptomQuestion;
+            const selectedAnswer = option.closest('[data-symptom-option-item]')
+                .querySelector('[data-answer-option]:checked');
+            item.textContent = selectedAnswer
+                ? `${option.dataset.symptomQuestion} · ${selectedAnswer.dataset.answerLabel}`
+                : `${option.dataset.symptomQuestion} · Pilih tingkat pengalaman di atas.`;
             selectedList.append(item);
         });
     };
 
     symptomOptions.forEach((option) => {
         option.addEventListener('change', () => {
+            const item = option.closest('[data-symptom-option-item]');
+            const confidenceCard = item.querySelector('[data-confidence-card]');
+            const itemAnswerOptions = item.querySelectorAll('[data-answer-option]');
+
+            if (option.checked) {
+                item.dataset.selectedOrder = String(selectionSequence++);
+            } else {
+                delete item.dataset.selectedOrder;
+            }
+
+            confidenceCard.classList.toggle('hidden', !option.checked);
+            itemAnswerOptions.forEach((answerOption) => {
+                answerOption.disabled = !option.checked;
+                answerOption.required = option.checked;
+            });
+
+            reviewedCheckbox.checked = false;
+            reorderSymptoms();
+            updateSelectedSymptoms();
+            filterSymptoms();
+        });
+    });
+
+    answerOptions.forEach((answerOption) => {
+        answerOption.addEventListener('change', () => {
             reviewedCheckbox.checked = false;
             updateSelectedSymptoms();
         });
@@ -74,6 +136,17 @@ if (selectionForm) {
         submitButton.textContent = 'Menghitung indikasi...';
     });
 
+    symptomOptions.forEach((option) => {
+        const item = option.closest('[data-symptom-option-item]');
+        const confidenceCard = item.querySelector('[data-confidence-card]');
+
+        confidenceCard.classList.toggle('hidden', !option.checked);
+        item.querySelectorAll('[data-answer-option]').forEach((answerOption) => {
+            answerOption.disabled = !option.checked;
+            answerOption.required = option.checked;
+        });
+    });
+    reorderSymptoms();
     updateSelectedSymptoms();
     filterSymptoms();
 }

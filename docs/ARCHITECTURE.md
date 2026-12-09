@@ -49,7 +49,7 @@ Konsultasi: request tervalidasi → sesi dan versi aktif → gejala yang dipilih
 
 ## Batas kepercayaan
 
-Browser tidak dipercaya untuk role, CF_user numerik, CF_pakar, MB/MD, versi aktif, hasil, atau ID pemilik. Server menetapkan identitas, CF_user +1 untuk setiap gejala terpilih, knowledge version dan rumus. Fakta awal inferensi berasal dari gejala yang sama; dugaan turunan ditentukan otomatis oleh aturan aktif. Draft admin tidak dipakai kalkulator publik. Hanya versi published yang lolos validasi digunakan untuk konsultasi baru.
+Browser tidak dipercaya untuk role, CF_user numerik, CF_pakar, MB/MD, versi aktif, hasil, atau ID pemilik. Browser hanya mengirim ID opsi tingkat keyakinan; server memvalidasi bahwa tiap gejala terpilih memiliki satu opsi positif pada skala versi sesi, lalu mengambil CF_user dari basis data. Fakta awal inferensi berasal dari gejala yang sama; dugaan turunan ditentukan otomatis oleh aturan aktif. Draft admin tidak dipakai kalkulator publik. Hanya versi published yang lolos validasi digunakan untuk konsultasi baru.
 
 ## Transaksi dan konsistensi
 

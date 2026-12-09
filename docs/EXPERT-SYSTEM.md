@@ -20,9 +20,9 @@ Sumber aturan: Juan Kalyzta dan Mohammad Syafrullah (2023), SKANIKA 6(1), Tabel 
 | Hampir Pasti | +0.8 |
 | Pasti | +1.0 |
 
-Keputusan awal untuk opsi Tidak Tahu adalah 0. Pada alur konsultasi yang telah direvisi, user memilih gejala yang benar-benar dialami; setiap gejala terpilih diperlakukan sebagai CF_user +1, sementara gejala yang tidak dipilih diabaikan (bukan dianggap tidak terjadi). Jawaban historis tetap menyimpan nilai CF_user saat sesi dibuat agar hasil dapat direproduksi. Skala sembilan opsi yang tersimpan pada versi knowledge base tetap dipertahankan untuk kompatibilitas data lama, tetapi tidak lagi ditampilkan pada wizard konsultasi baru.
+Opsi “Tidak Tahu / Tidak Yakin” bernilai 0. Dalam wizard konsultasi, user mencentang gejala yang dialami lalu memilih tingkat keyakinan positif untuk gejala tersebut. Opsi negatif tidak ditampilkan pada kartu gejala terpilih karena bertentangan dengan pernyataan bahwa gejala itu dialami; opsi netral 0 juga tidak ditampilkan karena user dapat membiarkan gejala tidak dicentang jika tidak yakin gejala itu terjadi. Opsi skala penuh tetap tersimpan pada versi knowledge base dan dapat digunakan untuk data historis atau pengelolaan admin.
 
-Pada wizard baru, gejala terpilih disimpan dengan label snapshot “Gejala dialami” dan CF_user ditetapkan di server menjadi +1. Riwayat lama tetap menggunakan label dan nilai skala yang tersimpan pada saat konsultasi.
+Server hanya menerima ID opsi skala milik versi sesi yang bernilai positif. CF_user dan label yang ditampilkan diambil dari basis data, tidak dari angka yang dikirim browser. Snapshot jawaban menyimpan kalimat pilihan yang dilihat user dan nilai CF_user saat sesi dibuat agar hasil dapat direproduksi. Gejala yang tidak dicentang tidak disimpan dan tidak dianggap sebagai bukti negatif.
 
 ## Data aturan
 
@@ -53,9 +53,9 @@ Setiap langkah harus mengembalikan old, new, kondisi, rumus, nilai sesudah dan u
 
 1. Buat sesi dan tetapkan ID versi basis pengetahuan published saat itu.
 2. Tampilkan pertanyaan dari gejala yang memiliki aturan aktif dalam versi tersebut.
-3. Terima daftar ID gejala terpilih; server memvalidasi semua ID terhadap gejala aktif pada versi sesi dan menetapkan CF_user +1 untuk tiap pilihan. Gejala yang tidak dipilih diabaikan.
-4. Pada submit, server memvalidasi ulang kepemilikan sesi, versi, gejala dan opsi jawaban; abaikan atau tolak kode yang tidak termasuk versi aktif/sesi.
-5. Untuk setiap gejala terpilih, ambil aturan terpercaya yang cocok. Gejala yang tidak dipilih tidak disimpan dan tidak memberi bukti negatif.
+3. Terima daftar ID gejala terpilih dan satu ID opsi keyakinan positif untuk setiap gejala; server memvalidasi gejala dan opsi terhadap versi sesi. Gejala yang tidak dipilih diabaikan.
+4. Pada submit, server memvalidasi ulang kepemilikan sesi, versi, gejala, kecocokan satu opsi per gejala, dan bahwa opsi berasal dari skala versi sesi serta bernilai positif; tolak data yang tidak cocok.
+5. Untuk setiap gejala terpilih, simpan label pengalaman dan nilai CF_user dari opsi versi yang dipilih, lalu ambil aturan terpercaya yang cocok. Gejala yang tidak dipilih tidak disimpan dan tidak memberi bukti negatif.
 6. Hitung CF_evidence dan gabungkan kontribusi per hipotesis sesuai aturan di atas.
 7. Urutkan hipotesis dengan skor akhir > 0 dari tertinggi. Jangan gunakan threshold buatan. Nilai nol/negatif tidak ditampilkan sebagai indikasi positif; boleh disertakan dalam detail penalaran bila membantu.
 8. Bila tidak ada bukti terpakai atau tidak ada hasil positif, nyatakan informasi belum cukup. Bila konflik sempurna, nyatakan hasil konflik untuk hipotesis terkait dan jangan menyamarkannya sebagai angka.

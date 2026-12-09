@@ -2,6 +2,13 @@
 
 Perubahan penting pada data dan dokumentasi dicatat di sini. Status pekerjaan tetap bersumber dari [PROGRESS.md](PROGRESS.md). Tanggal memakai kalender Asia/Jakarta.
 
+## 2026-12-10 — Tingkat pengalaman per gejala
+
+- Checkbox gejala kini membuka kartu pilihan tingkat keyakinan yang memakai opsi positif dari skala versi pengetahuan aktif. Kalimat pilihan menjelaskan seberapa yakin user mengalami gejala tanpa menampilkan nilai CF.
+- Gejala yang dicentang berpindah ke bagian atas daftar mengikuti urutan centang; pilihan lama dan pencarian tetap dipertahankan.
+- Submit memvalidasi satu opsi skala positif per gejala dan mengambil nilai dari server. Snapshot jawaban/evidence menyimpan label dan CF_user yang dipilih, bukan lagi menetapkan +1 untuk semua gejala.
+- CON-01 tetap `IN PROGRESS`; pemeriksaan test/browser dilewati sesuai arahan.
+
 ## 2026-12-10 — Pohon penalaran dataset
 
 - Mendokumentasikan 47 relasi gejala-ke-kerusakan CF hardware dan pohon tanya-jawab Forward Chaining Ma’mun secara terpisah di [REASONING-TREE.md](REASONING-TREE.md).

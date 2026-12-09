@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Status di tabel ini disinkronkan pada 2026-12-02 dan harus diperbarui bersama `PROGRESS.md` jika berubah. Arti status: `NOT STARTED` belum dikerjakan; `IN PROGRESS` sedang dikerjakan/menunggu keputusan review; `BLOCKED` terhenti oleh dependensi yang disebut; `COMPLETED` kriteria task telah dipenuhi.
+Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Status di tabel ini disinkronkan pada 2026-12-10 dan harus diperbarui bersama `PROGRESS.md` jika berubah. Arti status: `NOT STARTED` belum dikerjakan; `IN PROGRESS` sedang dikerjakan/menunggu keputusan review; `BLOCKED` terhenti oleh dependensi yang disebut; `COMPLETED` kriteria task telah dipenuhi.
 
 ## Fase 0 — Discovery dan Project Planning
 
@@ -46,7 +46,7 @@ Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Stat
 | ID | Prioritas | Task | Status | Kriteria keberhasilan |
 |---|---|---|---|---|
 | CF-01 | P0 | Implementasi kalkulator CF murni | IN PROGRESS | Kalkulator server-side dan trace kombinasi dibuat; kolom penyimpanan status/rumus trace menggunakan `LONGTEXT`; acceptance belum ditutup sebelum verifikasi |
-| CON-01 | P0 | Wizard pemilihan gejala dan validasi konsultasi | IN PROGRESS | Checkbox satu kolom dengan bahasa awam, ringkasan pilihan dan persetujuan submit; tidak meminta fakta awal atau pemeriksaan lanjutan; pemeriksaan alur ditunda |
+| CON-01 | P0 | Wizard pemilihan gejala dan validasi konsultasi | IN PROGRESS | Checkbox satu kolom membuka pilihan tingkat keyakinan positif dari skala versi sesi; pilihan naik sesuai urutan centang; jawaban divalidasi server-side dan disimpan sebagai snapshot; pemeriksaan alur ditunda |
 | CON-02 | P0 | Persistensi hasil, evidence dan snapshots | IN PROGRESS | Jawaban/evidence/hasil/saran dan trace FC tersimpan dalam transaksi; migrasi JSON trace telah diterapkan lokal; snapshot gejala, aturan dan fakta terpisah; pemeriksaan ditunda |
 | CON-03 | P0 | Halaman hasil dan penjelasan | IN PROGRESS | CF, trace, konflik, peringatan keselamatan, dan snapshot gejala yang dipilih ditampilkan; pengurutan hasil memakai CASE dengan identifier `rank` ter-quote agar kompatibel dengan MySQL; review UI ditunda |
 | FC-01 | P0 | Inferensi Forward Chaining pada konsultasi | IN PROGRESS | Gejala terpilih memicu aturan sumber dan dugaan kerusakan otomatis dengan trace; saat ini hanya relasi langsung tersedia. Rantai fakta perantara butuh rule set tervalidasi; pengujian ditunda |

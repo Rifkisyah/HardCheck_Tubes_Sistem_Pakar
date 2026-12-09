@@ -19,7 +19,7 @@ Pengguna sering sulit menghubungkan gejala dengan komponen yang mungkin bermasal
 
 - Registrasi/login user, login admin yang role-nya ditetapkan secara aman, pengelolaan sesi dan profil.
 - Master komponen, hipotesis kerusakan, gejala, solusi, sumber, aturan MB/MD, versi basis pengetahuan, skala jawaban.
-- Konsultasi dimulai dengan memilih satu atau lebih gejala yang benar-benar dialami; gejala terpilih menjadi evidence positif CF_user=+1, sedangkan gejala yang tidak dipilih diabaikan.
+- Konsultasi dimulai dengan memilih satu atau lebih gejala yang dialami dan tingkat keyakinan untuk masing-masing; gejala yang tidak dipilih diabaikan.
 - Forward Chaining berjalan otomatis dari gejala yang dipilih. Tidak ada fakta awal atau pemeriksaan tambahan yang harus dipilih user. Aturan sumber aktif menurunkan dugaan kerusakan; sistem menampilkan fakta awal, dugaan turunan, dan jejak aturan.
 - Aturan yang tersedia saat ini hanya relasi langsung gejala → dugaan kerusakan. Fakta perantara/aturan majemuk baru dapat ditambahkan setelah memiliki sumber dan validasi domain yang sah.
 - Kalkulasi signed CF dan kombinasi per hipotesis; hasil berperingkat tanpa ambang diagnosis buatan.
@@ -39,8 +39,8 @@ Deteksi otomatis/IoT, diagnosis probabilistik/statistik, layanan teknisi, transa
 | FR-03 | Admin mengelola master data | CRUD tervalidasi, kode unik, relasi terjaga, data yang sudah dipakai tidak hilang tanpa kebijakan |
 | FR-04 | Admin menyusun knowledge base draft | Draft dapat dimulai kosong dengan skala default atau menyalin rule/skala dari draft/published; rule memiliki gejala, hipotesis, MB, MD dan provenance; nilai di luar [0,1] ditolak; perubahan draft tidak mengubah versi sumber |
 | FR-05 | Admin mengelola, memvalidasi dan menerbitkan versi | Daftar versi dapat dicari menurut kode/catatan/pembuat dan difilter status; admin melihat ringkasan dan blocker sebelum publish; publish hanya tersedia setelah validasi lulus, divalidasi ulang secara atomik, dan dicatat dalam audit |
-| FR-06 | User memilih gejala konsultasi | Jika versi published tersedia, daftar menampilkan gejala hardware aktif sebagai checkbox; user memilih gejala yang dialami, meninjau pilihan, lalu mengirim. Hanya pilihan tercentang disimpan sebagai evidence; gejala lain tidak ditafsirkan sebagai tidak terjadi |
-| FR-07 | Sistem menghitung CF | Setiap gejala terpilih dipetakan ke CF_user +1 dan dihitung server-side dengan CF_pakar versi sesi; urutan stabil dan angka tidak dibulatkan sebelum tampilan |
+| FR-06 | User memilih gejala konsultasi | Jika versi published tersedia, daftar menampilkan gejala hardware aktif sebagai checkbox; centang membuka kartu pilihan tingkat keyakinan positif. Gejala terpilih naik ke atas mengikuti urutan centang; pencarian tetap tersedia. Hanya pilihan tercentang dan tingkatnya disimpan; gejala lain tidak ditafsirkan sebagai tidak terjadi |
+| FR-07 | Sistem menghitung CF | Setiap gejala terpilih harus memiliki satu opsi tingkat keyakinan positif dari skala versi sesi. Server mengambil CF_user berdasarkan opsi tersebut dan menghitung dengan CF_pakar versi sesi; urutan stabil dan angka tidak dibulatkan sebelum tampilan |
 | FR-07a | Sistem menelusuri fakta dengan Forward Chaining | Gejala yang dipilih menjadi fakta awal; aturan pengetahuan aktif dijalankan otomatis; fakta kerusakan turunan dan trace aturan/sumber disimpan bersama sesi tanpa input pemeriksaan tambahan |
 | FR-08 | Sistem menjelaskan hasil | Per hipotesis ada nilai, urutan, bukti dan kontribusi; snapshot gejala terpilih ditampilkan terpisah; tidak menyebut nilai sebagai probabilitas |
 | FR-09 | User melihat riwayat sendiri | Daftar/detail dibatasi ke pemilik; filter status, ringkasan jumlah jawaban/indikasi, dan tautan hasil/lanjut tersedia; snapshot basis pengetahuan membuat hasil lama tetap dapat dijelaskan |
@@ -83,7 +83,7 @@ Daftar/login → dashboard → mulai konsultasi (versi aktif ditetapkan) → pil
 ### Konsultasi dan CF
 
 1. Server mengikat sesi ke versi knowledge base published saat konsultasi dimulai.
-2. Setiap gejala yang dicentang user ditetapkan CF_user +1. Gejala yang tidak dicentang tidak menghasilkan kontribusi dan tidak dianggap sebagai bukti negatif.
+2. Setiap gejala yang dicentang user wajib memiliki satu tingkat keyakinan positif dari skala versi sesi. Server mengambil CF_user dari opsi basis data tersebut. Gejala yang tidak dicentang tidak menghasilkan kontribusi dan tidak dianggap sebagai bukti negatif.
 3. Server mengambil CF_pakar terpercaya dari aturan versi itu (`MB - MD`), bukan dari request browser.
 4. Setiap bukti: `CF_evidence = CF_user × CF_pakar`.
 5. Bukti digabung per hipotesis dengan rumus signed CF dan urutan deterministik. Konflik sempurna +1/-1 ditandai sebagai konflik; tidak dipaksa menjadi angka.
