@@ -84,13 +84,13 @@
                                                             class="size-4 shrink-0 border-slate-300 text-[#0284C7] focus:ring-[#0284C7]"
                                                             type="radio"
                                                             name="answers[{{ $symptom->id }}]"
-                                                            value="{{ $answerOption->id }}"
+                                                            value="{{ $answerOption['value'] }}"
                                                             data-answer-option
-                                                            data-answer-label="{{ $answerScaleLabel->display($answerOption) }}"
-                                                            @checked(is_scalar($previousAnswerId) && (string) $previousAnswerId === (string) $answerOption->id)
+                                                            data-answer-label="{{ $answerOption['label'] }}"
+                                                            @checked(is_scalar($previousAnswerId) && (string) $previousAnswerId === $answerOption['value'])
                                                             @disabled(! $isSymptomSelected)
                                                         >
-                                                        <span>{{ $answerScaleLabel->display($answerOption) }}</span>
+                                                        <span>{{ $answerOption['label'] }}</span>
                                                     </label>
                                                 @endforeach
                                             </div>

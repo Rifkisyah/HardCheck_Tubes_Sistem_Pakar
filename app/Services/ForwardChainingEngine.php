@@ -6,7 +6,7 @@ final class ForwardChainingEngine
 {
     /**
      * @param list<array{code: string, label: string}> $selectedSymptoms
-     * @param list<array{symptom_code: string, symptom_label: string, damage_code: string, damage_label: string, cf_expert: float, source: string}> $rules
+     * @param list<array{symptom_code: string, symptom_label: string, damage_code: string, damage_label: string, cf_expert: float}> $rules
      * @param list<array{code: string, label: string, cf_final: float, status: string}> $conclusions
      * @return array<string, mixed>
      */
@@ -28,7 +28,7 @@ final class ForwardChainingEngine
                 'code' => $conclusion['code'],
                 'label' => $conclusion['label'],
                 'kind' => 'derived',
-                'origin' => 'Dihasilkan dari gejala terpilih melalui aturan basis pengetahuan',
+                'origin' => 'Dihasilkan dari gejala terpilih melalui hubungan gejala dan kerusakan',
                 'cf_final' => $conclusion['cf_final'],
                 'status' => $conclusion['status'],
             ];
@@ -49,7 +49,6 @@ final class ForwardChainingEngine
                 'conclusion' => $rule['damage_code'],
                 'damage_label' => $rule['damage_label'],
                 'cf_expert' => $rule['cf_expert'],
-                'source' => $rule['source'],
             ];
 
             if (in_array($rule['damage_code'], $positiveConclusionCodes, true)) {
@@ -74,8 +73,7 @@ final class ForwardChainingEngine
                 ->all(),
             'process_steps' => $processSteps,
             'trace' => $trace,
-            'source_snapshot' => 'Juan Kalyzta dan Mohammad Syafrullah (2023), SKANIKA 6(1), Tabel 3, hlm. 15–16.',
-            'inference_scope' => 'Aturan sumber yang tersedia menghubungkan satu gejala dengan satu dugaan kerusakan. Tidak ada fakta perantara atau aturan gabungan yang ditambahkan tanpa sumber tervalidasi.',
+            'inference_scope' => 'Hubungan gejala dan kerusakan dikelola pada data aplikasi.',
         ];
     }
 }

@@ -13,7 +13,7 @@ Form ganti sandi pada profil mewajibkan sandi saat ini, konfirmasi sandi baru mi
 - [ ] Role hanya `admin`/`user`, ditetapkan server-side; registrasi publik selalu menghasilkan user biasa.
 - [ ] Route dan aksi admin dilindungi auth, middleware/policy; UI menyembunyikan kontrol bukan pengganti otorisasi.
 - [ ] Semua halaman konsultasi/hasil/riwayat memeriksa pemilik record; cegah IDOR dengan ID milik user lain.
-- [ ] Perubahan role dan pembuatan admin dibatasi serta diaudit; tidak ada kredensial default.
+- [ ] Perubahan role dan pembuatan admin dibatasi; tidak ada kredensial default.
 - [ ] Password di-hash framework; autentikasi, reset sandi dan submit konsultasi diberi rate limit yang sesuai.
 
 ## Input, output, dan sesi
@@ -22,16 +22,16 @@ Form ganti sandi pada profil mewajibkan sandi saat ini, konfirmasi sandi baru mi
 - [ ] Eloquent binding/parameterized query; jangan membuat SQL dari input mentah.
 - [ ] Blade escaping digunakan untuk teks; konten HTML tidak dipercaya.
 - [ ] CSRF aktif; sesi diregenerasi setelah login; cookie secure/HttpOnly/SameSite sesuai lingkungan produksi.
-- [ ] Tidak menerima `role`, `user_id`, `version_id` aktif, MB, MD, CF_pakar, CF_user numerik atau hasil final sebagai nilai otoritatif dari client.
-- [ ] Jawaban hanya menerima opsi skala dan gejala yang valid untuk sesi/versi tersebut.
+- [ ] Tidak menerima `role`, `user_id`, CF_pakar, CF_user numerik atau hasil final sebagai nilai otoritatif dari client.
+- [ ] Jawaban user hanya menerima gejala aktif dan nilai tingkat pengalaman yang diizinkan aplikasi.
 
-## Basis pengetahuan dan kalkulasi
+## Katalog dan kalkulasi
 
-- [ ] Draft tidak dapat dipakai untuk konsultasi publik; hanya versi published yang lolos validator.
-- [ ] Aturan memiliki sumber dan lokasi; MB/MD dibatasi [0,1], pasangan unik, dan CF_pakar divalidasi.
-- [ ] Publish memeriksa keselamatan solusi dan provenance, dilakukan atomik serta mencatat aktor/perubahan.
+- [ ] Hubungan gejala–kerusakan unik; kerusakan, gejala, komponen, dan bobot divalidasi server-side.
+- [ ] Bobot CF pakar dibatasi `[-1,1]`; user tidak dapat mengubah relasi katalog.
+- [ ] Hanya saran aktif yang telah dinyatakan aman yang dapat muncul.
 - [ ] Perhitungan deterministik berjalan di server; presisi antara dipertahankan; kondisi +1/-1 dinyatakan konflik.
-- [ ] Hasil menyimpan versi, input dan evidence snapshot untuk mencegah perubahan data mengubah histori.
+- [ ] Hasil menyimpan input, nama, evidence, dan saran snapshots sehingga perubahan katalog tidak mengubah histori.
 - [ ] Instruksi “jumper PSU” dan saran yang belum direview tidak dapat diterbitkan ke User.
 
 ## Data, konfigurasi, dan operasional
@@ -40,7 +40,7 @@ Form ganti sandi pada profil mewajibkan sandi saat ini, konfirmasi sandi baru mi
 - [ ] `APP_DEBUG=false` pada produksi; error publik tidak membocorkan stack trace atau konfigurasi.
 - [ ] Database memakai least privilege, constraint, backup, dan akun koneksi berbeda per environment.
 - [ ] Operasi simpan hasil dan publish memakai transaksi; strategi backup/restore ditinjau.
-- [ ] Log audit memuat perubahan penting tetapi tidak password, token, atau data pribadi yang tak diperlukan.
+- [ ] Tidak ada tabel atau halaman audit perubahan katalog; akses admin tetap dilindungi role.
 - [ ] Retensi dan penghapusan akun/riwayat ditetapkan; hanya data minimum dikumpulkan.
 - [ ] Dependensi dan konfigurasi deploy ditinjau; HTTPS dan header/cookie keamanan aktif di produksi.
 

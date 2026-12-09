@@ -41,7 +41,7 @@ php artisan key:generate
 php artisan migrate --seed
 ```
 
-Seeder `CfKnowledgeSeeder` menambahkan data CF hardware sebagai **draft** bila record belum ada. Seeder menggunakan `firstOrCreate`; tetap jangan jalankan ulang sebagai cara reset atau menghapus perubahan admin. Jangan gunakan `migrate:fresh` pada database yang datanya ingin dipertahankan.
+Seeder `CfKnowledgeSeeder` menambahkan komponen, kerusakan, gejala, dan hubungan gejala–kerusakan bila record belum ada. Seeder menggunakan `firstOrCreate`; jangan jalankan ulang sebagai cara reset atau menghapus perubahan admin. Jangan gunakan `migrate:fresh` pada database yang datanya ingin dipertahankan.
 
 ## Jalankan aplikasi
 
@@ -67,13 +67,13 @@ Tidak ada kredensial admin bawaan. Pada terminal baru di root proyek, jalankan:
 php artisan hardcheck:make-admin admin@hardcheck.local
 ```
 
-Command meminta nama dan kata sandi melalui prompt tersembunyi, memerlukan kata sandi minimal 10 karakter, menolak email yang sudah terpakai, serta mencatat provisioning ke audit tanpa menyimpan kata sandi. Pilih email yang belum digunakan; jika akun yang sama sudah ada sebagai user, command ini tidak akan menaikkan rolenya.
+Command meminta nama dan kata sandi melalui prompt tersembunyi, memerlukan kata sandi minimal 10 karakter, dan menolak email yang sudah terpakai. Pilih email yang belum digunakan; jika akun yang sama sudah ada sebagai user, command ini tidak akan menaikkan rolenya.
 
-Masuk melalui `/login` dengan akun tersebut. Menu **Kelola → Basis pengetahuan** membuka daftar versi. Buka versi draft dan halaman **Review & publish** untuk memeriksa jumlah aturan, provenance, skala, dan blocker validator. Terbitkan hanya setelah seluruh isi sumber sudah ditinjau dan persyaratan keselamatan terpenuhi. Setelah versi berstatus published, user dapat memulai konsultasi dari dashboard.
+Masuk melalui `/login` dengan akun tersebut. Dari dashboard admin, buka **Kelola komponen, kerusakan & gejala**. Tambahkan komponen, kerusakan, gejala, lalu hubungkan gejala yang sesuai ke tiap kerusakan dan masukkan bobot hubungan. Konsultasi tersedia selama ada hubungan aktif antara gejala dan kerusakan aktif pada komponen aktif.
 
 ## Masalah umum
 
-- **Konsultasi belum tersedia**: belum ada versi berstatus `published`. Admin harus meninjau draft dan menerbitkannya melalui halaman review.
+- **Konsultasi belum tersedia**: pastikan tersedia komponen dan kerusakan aktif, gejala aktif, serta hubungan aktif antara gejala dan kerusakan.
 - **Login admin gagal**: pastikan command provisioning berhasil dan gunakan email yang dimasukkan saat command. Tidak ada password default.
 - **Session driver tidak valid**: pastikan `.env` memakai `SESSION_DRIVER=database`, lalu jalankan migrasi bila tabel sesi belum ada.
 - **Aset CSS/JS tidak tampil**: pastikan `npm run dev` masih berjalan untuk development, atau jalankan `npm run build` dan serve aset hasil build.
@@ -83,5 +83,5 @@ Masuk melalui `/login` dengan akun tersebut. Menu **Kelola → Basis pengetahuan
 
 - Jangan membagikan file `.env`, `APP_KEY`, kata sandi, atau tautan reset.
 - Jangan seed ulang untuk mengganti data yang sudah diedit.
-- Hanya admin yang dapat mengelola knowledge base. Hasil lama menyimpan versi dan snapshot untuk keterlacakan.
+- Hanya admin yang dapat mengelola katalog. Hasil konsultasi tetap menyimpan snapshot jawaban dan hasil agar riwayat tidak berubah saat katalog diedit.
 - Instruksi tindakan berisiko, termasuk jumper PSU, tidak boleh diterbitkan tanpa review teknisi kompeten.

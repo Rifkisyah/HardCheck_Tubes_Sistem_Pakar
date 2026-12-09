@@ -21,7 +21,7 @@ Status: runbook disiapkan; deployment belum dijalankan. Dokumen ini bukan instru
 5. Jalankan migrasi yang sudah ditinjau: `php artisan migrate --force`.
 6. Bangun cache konfigurasi/view/route untuk rilis: `php artisan optimize`.
 7. Arahkan web server ke release baru dan reload PHP-FPM/web server sesuai platform. Jangan melayani request dari root repository.
-8. Periksa endpoint health `/up`, log aplikasi, konektivitas database, proses login, dan kesiapan versi knowledge base melalui prosedur QA. Langkah ini belum dijalankan pada proyek lokal karena tahap uji sedang dilewati.
+8. Periksa endpoint health `/up`, log aplikasi, konektivitas database, proses login, serta keberadaan hubungan aktif gejala–kerusakan melalui prosedur QA. Langkah ini belum dijalankan pada proyek lokal karena tahap uji sedang dilewati.
 
 Laravel menyediakan `php artisan optimize` untuk menyiapkan cache produksi dan endpoint `/up` sebagai health route. Periksa [panduan deployment Laravel 13](https://laravel.com/framework/docs/13.x/deployment) sebelum memilih konfigurasi web server atau proses deploy.
 

@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use App\Models\KnowledgeAuditLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -55,18 +54,6 @@ class CreateAdminUser extends Command
             ]);
             $user->role = 'admin';
             $user->save();
-
-            KnowledgeAuditLog::query()->create([
-                'actor_id' => null,
-                'action' => 'user.admin_created',
-                'entity_type' => 'user',
-                'entity_id' => $user->id,
-                'after_json' => [
-                    'role' => 'admin',
-                    'provisioning_method' => 'cli',
-                ],
-                'reason' => 'Akun admin dibuat melalui command provisioning CLI.',
-            ]);
 
             return $user;
         });

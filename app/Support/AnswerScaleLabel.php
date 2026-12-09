@@ -2,26 +2,41 @@
 
 namespace App\Support;
 
-use App\Models\AnswerScaleOption;
-
 final class AnswerScaleLabel
 {
-    public function display(AnswerScaleOption $option): string
+    /** @var list<array{value: string, label: string}> */
+    private const OPTIONS = [
+        ['value' => '0.4', 'label' => 'Mungkin gejala ini terjadi'],
+        ['value' => '0.6', 'label' => 'Kemungkinan besar gejala ini terjadi'],
+        ['value' => '0.8', 'label' => 'Saya hampir yakin gejala ini terjadi'],
+        ['value' => '1.0', 'label' => 'Saya yakin gejala ini terjadi'],
+    ];
+
+    /** @return list<array{value: string, label: string}> */
+    public function options(): array
     {
-        if ($option->is_unknown) {
-            return 'Saya belum tahu / tidak yakin';
+        return self::OPTIONS;
+    }
+
+    public function value(string $value): ?float
+    {
+        foreach (self::OPTIONS as $option) {
+            if ($option['value'] === $value) {
+                return (float) $option['value'];
+            }
         }
 
-        return match (number_format((float) $option->cf_user, 1, '.', '')) {
-            '-1.0' => 'Saya yakin gejala ini tidak terjadi',
-            '-0.8' => 'Saya hampir yakin gejala ini tidak terjadi',
-            '-0.6' => 'Kemungkinan besar gejala ini tidak terjadi',
-            '-0.4' => 'Mungkin gejala ini tidak terjadi',
-            '0.4' => 'Mungkin gejala ini terjadi',
-            '0.6' => 'Kemungkinan besar gejala ini terjadi',
-            '0.8' => 'Saya hampir yakin gejala ini terjadi',
-            '1.0' => 'Saya yakin gejala ini terjadi',
-            default => $option->label,
-        };
+        return null;
+    }
+
+    public function display(string $value): string
+    {
+        foreach (self::OPTIONS as $option) {
+            if ($option['value'] === $value) {
+                return $option['label'];
+            }
+        }
+
+        return 'Tingkat pengalaman tidak valid';
     }
 }

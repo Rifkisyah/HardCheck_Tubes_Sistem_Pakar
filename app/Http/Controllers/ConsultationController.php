@@ -34,15 +34,13 @@ class ConsultationController extends Controller
             return redirect()->route('consultations.result', $session);
         }
 
-        $session->load('version');
         $symptoms = Symptom::query()
             ->where('is_active', true)
-            ->whereHas('knowledgeRules', fn ($query) => $query
-                ->where('knowledge_base_version_id', $session->knowledge_base_version_id)
+            ->whereHas('damageSymptomRules', fn ($query) => $query
                 ->where('is_active', true)
                 ->whereHas('damageHypothesis', fn ($damageQuery) => $damageQuery
                     ->where('is_active', true)
-                    ->where('scope', 'hardware')))
+                    ->whereHas('hardwareComponent', fn ($componentQuery) => $componentQuery->where('is_active', true))))
             ->orderBy('code')
             ->get();
 
@@ -50,11 +48,7 @@ class ConsultationController extends Controller
             'session' => $session,
             'symptoms' => $symptoms,
             'symptomPresenter' => $symptomPresenter,
-            'answerScaleOptions' => $session->version->answerScaleOptions()
-                ->where('cf_user', '>', 0)
-                ->orderBy('sort_order')
-                ->get(),
-            'answerScaleLabel' => $answerScaleLabel,
+            'answerScaleOptions' => $answerScaleLabel->options(),
         ]);
     }
 
@@ -66,7 +60,7 @@ class ConsultationController extends Controller
             'selected_symptoms' => ['nullable', 'array', 'max:100'],
             'selected_symptoms.*' => ['required', 'integer', 'distinct'],
             'answers' => ['nullable', 'array', 'max:100'],
-            'answers.*' => ['required', 'integer'],
+            'answers.*' => ['required', 'numeric'],
             'reviewed' => ['accepted'],
         ]);
 
@@ -87,7 +81,6 @@ class ConsultationController extends Controller
         abort_unless($session->status === 'completed', 404);
 
         $session->load([
-            'version',
             'answers' => fn ($query) => $query->orderBy('id'),
             'results' => fn ($query) => $query->orderByRaw('CASE WHEN `rank` IS NULL THEN 1 ELSE 0 END')->orderBy('rank')->orderBy('damage_snapshot'),
             'results.solutionSnapshots',

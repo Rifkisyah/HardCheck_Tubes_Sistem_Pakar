@@ -10,7 +10,7 @@
             <span>Kembali ke Dashboard admin</span>
         </a>
         <h1 class="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">Akun dan role</h1>
-        <p class="mt-2 text-sm leading-relaxed text-[#475569]">Role yang sah hanya `admin` dan `user`. Perubahan role meminta alasan, dicatat ke audit, dan admin tidak dapat menurunkan role sendiri atau admin terakhir.</p>
+        <p class="mt-2 text-sm leading-relaxed text-[#475569]">Role yang tersedia hanya admin dan user. Admin tidak dapat menurunkan role akunnya sendiri atau admin terakhir.</p>
     </div>
 
     <form class="glass-card-dense grid gap-4 p-5 sm:p-6 sm:grid-cols-[minmax(0,1fr)_12rem_auto_auto] sm:items-end" method="GET" action="{{ route('admin.users.index') }}">
@@ -75,10 +75,6 @@
                         <option value="user" @selected($user->role === 'user')>user</option>
                         <option value="admin" @selected($user->role === 'admin')>admin</option>
                     </select>
-                </div>
-                <div>
-                    <label class="clay-label" for="user-{{ $user->id }}-reason">Alasan perubahan</label>
-                    <textarea class="clay-input min-h-24" id="user-{{ $user->id }}-reason" name="reason" placeholder="Jelaskan alasan perubahan untuk catatan audit" required></textarea>
                 </div>
                 <div class="flex flex-wrap justify-end gap-3 border-t border-white/70 pt-5">
                     <button class="clay-btn clay-btn-secondary h-11 px-5 text-sm" type="button" data-modal-close>Batal</button>

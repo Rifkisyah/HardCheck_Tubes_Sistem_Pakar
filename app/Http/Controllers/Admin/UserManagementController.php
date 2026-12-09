@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\KnowledgeAuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,7 +43,6 @@ class UserManagementController extends Controller
     {
         $validated = $request->validate([
             'role' => ['required', 'in:admin,user'],
-            'reason' => ['required', 'string', 'min:5', 'max:500'],
         ]);
         $actor = $request->user();
 
@@ -64,19 +62,8 @@ class UserManagementController extends Controller
                 abort_if($administrators->count() <= 1, 422, 'Role admin terakhir tidak dapat diturunkan.');
             }
 
-            $previousRole = $target->role;
             $target->role = $validated['role'];
             $target->save();
-
-            KnowledgeAuditLog::query()->create([
-                'actor_id' => $actor->id,
-                'action' => 'user.role_changed',
-                'entity_type' => 'user',
-                'entity_id' => $target->id,
-                'before_json' => ['role' => $previousRole],
-                'after_json' => ['role' => $target->role],
-                'reason' => $validated['reason'],
-            ]);
         });
 
         return back()->with('status', 'Role akun berhasil diperbarui.');

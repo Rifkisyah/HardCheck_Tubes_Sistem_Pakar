@@ -12,7 +12,6 @@ class DiagnosisHistoryController extends Controller
         $statusFilter = $request->query('status');
 
         $sessionsQuery = $request->user()->diagnosisSessions()
-            ->with('version')
             ->withCount([
                 'answers',
                 'results as positive_results_count' => fn ($query) => $query->where('result_status', 'positive'),

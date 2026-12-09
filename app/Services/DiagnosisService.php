@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\DamageHypothesis;
 use App\Models\DiagnosisSession;
-use App\Models\KnowledgeBaseVersion;
+use App\Models\DamageSymptomRule;
 use App\Models\User;
 use App\Support\AnswerScaleLabel;
 use Illuminate\Support\Facades\DB;
@@ -21,19 +21,21 @@ class DiagnosisService
 
     public function start(User $user): DiagnosisSession
     {
-        $version = KnowledgeBaseVersion::query()
-            ->where('status', 'published')
-            ->latest('published_at')
-            ->first();
+        $hasActiveRules = DamageSymptomRule::query()
+            ->where('is_active', true)
+            ->whereHas('symptom', fn ($query) => $query->where('is_active', true))
+            ->whereHas('damageHypothesis', fn ($query) => $query
+                ->where('is_active', true)
+                ->whereHas('hardwareComponent', fn ($componentQuery) => $componentQuery->where('is_active', true)))
+            ->exists();
 
-        if ($version === null) {
+        if (! $hasActiveRules) {
             throw ValidationException::withMessages([
-                'knowledge_base' => 'Konsultasi belum tersedia. Silakan coba lagi nanti.',
+                'consultation' => 'Konsultasi belum tersedia. Admin perlu menambahkan gejala pada kerusakan terlebih dahulu.',
             ]);
         }
 
         return $user->diagnosisSessions()->create([
-            'knowledge_base_version_id' => $version->id,
             'status' => 'in_progress',
             'started_at' => now(),
         ]);
@@ -41,20 +43,19 @@ class DiagnosisService
 
     /**
      * @param list<int|string> $selectedSymptomIds
-     * @param array<int|string, int|string> $answerOptionIdsBySymptomId
+     * @param array<int|string, int|float|string> $answerValuesBySymptomId
      */
     public function submit(
         DiagnosisSession $session,
         User $user,
         array $selectedSymptomIds,
-        array $answerOptionIdsBySymptomId,
+        array $answerValuesBySymptomId,
     ): DiagnosisSession
     {
-        return DB::transaction(function () use ($session, $user, $selectedSymptomIds, $answerOptionIdsBySymptomId): DiagnosisSession {
+        return DB::transaction(function () use ($session, $user, $selectedSymptomIds, $answerValuesBySymptomId): DiagnosisSession {
             $lockedSession = DiagnosisSession::query()
                 ->whereBelongsTo($user)
                 ->lockForUpdate()
-                ->with('version')
                 ->findOrFail($session->id);
 
             if ($lockedSession->status !== 'in_progress') {
@@ -63,13 +64,12 @@ class DiagnosisService
                 ]);
             }
 
-            $version = $lockedSession->version;
-            $allowedSymptomIds = $version->knowledgeRules()
+            $allowedSymptomIds = DamageSymptomRule::query()
                 ->where('is_active', true)
                 ->whereHas('symptom', fn ($query) => $query->where('is_active', true))
                 ->whereHas('damageHypothesis', fn ($query) => $query
                     ->where('is_active', true)
-                    ->where('scope', 'hardware'))
+                    ->whereHas('hardwareComponent', fn ($componentQuery) => $componentQuery->where('is_active', true)))
                 ->pluck('symptom_id')
                 ->unique()
                 ->map(fn ($id): int => (int) $id);
@@ -81,25 +81,25 @@ class DiagnosisService
             foreach ($normalizedSymptomIds as $symptomId) {
                 if (! $allowedSymptomIds->contains($symptomId)) {
                     throw ValidationException::withMessages([
-                        'selected_symptoms' => 'Pilihan memuat gejala yang tidak termasuk dalam versi konsultasi ini.',
+                        'selected_symptoms' => 'Pilihan memuat gejala yang tidak lagi tersedia untuk konsultasi.',
                     ]);
                 }
             }
 
-            $normalizedAnswerOptionIds = [];
+            $normalizedAnswerValues = [];
 
-            foreach ($answerOptionIdsBySymptomId as $symptomId => $answerOptionId) {
-                if (! is_numeric($symptomId) || ! is_numeric($answerOptionId)) {
+            foreach ($answerValuesBySymptomId as $symptomId => $answerValue) {
+                if (! is_numeric($symptomId) || ! is_scalar($answerValue) || ! is_numeric($answerValue)) {
                     throw ValidationException::withMessages([
                         'answers' => 'Pilih tingkat pengalaman untuk setiap gejala yang dicentang.',
                     ]);
                 }
 
-                $normalizedAnswerOptionIds[(int) $symptomId] = (int) $answerOptionId;
+                $normalizedAnswerValues[(int) $symptomId] = number_format((float) $answerValue, 1, '.', '');
             }
 
             $selectedSymptomKeys = $normalizedSymptomIds->sort()->values()->all();
-            $answerSymptomKeys = collect(array_keys($normalizedAnswerOptionIds))->sort()->values()->all();
+            $answerSymptomKeys = collect(array_keys($normalizedAnswerValues))->sort()->values()->all();
 
             if ($selectedSymptomKeys !== $answerSymptomKeys) {
                 throw ValidationException::withMessages([
@@ -107,34 +107,28 @@ class DiagnosisService
                 ]);
             }
 
-            $answerOptionsById = $version->answerScaleOptions()
-                ->whereIn('id', array_values($normalizedAnswerOptionIds))
-                ->where('cf_user', '>', 0)
-                ->get()
-                ->keyBy('id');
-
-            $hasInvalidAnswerOption = collect($normalizedAnswerOptionIds)
-                ->contains(fn (int $answerOptionId): bool => ! $answerOptionsById->has($answerOptionId));
-
-            if ($hasInvalidAnswerOption) {
-                throw ValidationException::withMessages([
-                    'answers' => 'Salah satu tingkat pengalaman tidak tersedia untuk konsultasi ini. Muat ulang halaman lalu pilih kembali.',
-                ]);
-            }
-
             $cfUserBySymptomId = [];
             $answerLabelBySymptomId = [];
 
-            foreach ($normalizedAnswerOptionIds as $symptomId => $answerOptionId) {
-                $answerOption = $answerOptionsById->get($answerOptionId);
-                $cfUserBySymptomId[$symptomId] = (float) $answerOption->cf_user;
-                $answerLabelBySymptomId[$symptomId] = $this->answerScaleLabel->display($answerOption);
+            foreach ($normalizedAnswerValues as $symptomId => $answerValue) {
+                $cfUser = $this->answerScaleLabel->value($answerValue);
+
+                if ($cfUser === null) {
+                    throw ValidationException::withMessages([
+                        'answers' => 'Salah satu tingkat pengalaman tidak dikenal. Pilih kembali jawaban yang tersedia.',
+                    ]);
+                }
+
+                $cfUserBySymptomId[$symptomId] = $cfUser;
+                $answerLabelBySymptomId[$symptomId] = $this->answerScaleLabel->display($answerValue);
             }
 
-            $symptoms = $version->knowledgeRules()
+            $rulesForSelectedSymptoms = DamageSymptomRule::query()
                 ->whereIn('symptom_id', $normalizedSymptomIds->all())
-                ->with('symptom')
-                ->get()
+                ->where('is_active', true)
+                ->with(['symptom', 'damageHypothesis.hardwareComponent'])
+                ->get();
+            $symptoms = $rulesForSelectedSymptoms
                 ->pluck('symptom')
                 ->filter()
                 ->unique('id')
@@ -149,14 +143,10 @@ class DiagnosisService
                 ]);
             }
 
-            $rules = $version->knowledgeRules()
+            $rules = $rulesForSelectedSymptoms
                 ->where('is_active', true)
-                ->whereIn('symptom_id', $normalizedSymptomIds->all())
-                ->whereHas('damageHypothesis', fn ($query) => $query
-                    ->where('is_active', true)
-                    ->where('scope', 'hardware'))
-                ->with(['symptom', 'damageHypothesis', 'knowledgeSource'])
-                ->get()
+                ->filter(fn ($rule): bool => $rule->damageHypothesis?->is_active
+                    && $rule->damageHypothesis?->hardwareComponent?->is_active)
                 ->sortBy(fn ($rule): string => $rule->symptom->code.'|'.$rule->damageHypothesis->code)
                 ->values();
 
@@ -219,7 +209,6 @@ class DiagnosisService
                     'damage_code' => $rule->damageHypothesis->code,
                     'damage_label' => $rule->damageHypothesis->name,
                     'cf_expert' => (float) $rule->cf_expert,
-                    'source' => trim($rule->knowledgeSource->title.' '.($rule->source_locator ?? '')),
                 ])
                 ->values()
                 ->all();
@@ -261,25 +250,25 @@ class DiagnosisService
                     $contribution = $computedResult['contributions'][$index];
                     $rule = $contribution['rule'];
 
+                    $expertCf = (float) $rule->cf_expert;
+
                     $result->evidence()->create([
                         'symptom_id' => $rule->symptom_id,
                         'symptom_snapshot' => $this->symptomPresenter->label($rule->symptom->code, $rule->symptom->question),
                         'cf_user' => $contribution['cf_user'],
-                        'mb' => $rule->mb,
-                        'md' => $rule->md,
+                        'mb' => max($expertCf, 0.0),
+                        'md' => max(-$expertCf, 0.0),
                         'cf_expert' => $rule->cf_expert,
                         'cf_evidence' => $step['contribution'],
                         'step_order' => $step['order'],
                         'combined_before' => $step['previous'],
                         'combined_after' => $step['combined'],
                         'step_status' => $step['formula'],
-                        'source_snapshot' => trim($rule->knowledgeSource->title.' '.($rule->source_locator ?? '')),
                     ]);
                 }
 
                 if ($status === 'positive') {
                     $solutions = $computedResult['damage']->solutions()
-                        ->where('knowledge_base_version_id', $version->id)
                         ->where('is_active', true)
                         ->where('review_status', 'approved')
                         ->where('safety_level', 'safe')

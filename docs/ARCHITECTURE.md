@@ -2,59 +2,56 @@
 
 ## Prinsip
 
-Laravel monolith dengan MVC dan service layer yang mengisolasi aturan bisnis. Implementasi awal menggunakan Blade server-rendered, controller tipis, validasi request Laravel, dan Tailwind CSS 4 yang sudah tersedia; belum menambah dependensi UI/auth. Jangan menaruh rumus CF di controller atau mengandalkan nilai CF dari browser. MySQL adalah target sesuai konfigurasi saat discovery, tetapi server belum terbukti tersedia.
+HardCheck adalah Laravel monolith dengan Blade, controller, Eloquent, dan service layer. CF dihitung di server; browser hanya mengirim pilihan gejala dan tingkat pengalaman. Admin mengelola katalog langsung tanpa workflow versi, sumber, publish, atau audit perubahan.
 
-## Konteks dan aliran utama
+## Alur aplikasi
 
 ```mermaid
 flowchart LR
-  U[User] --> WEB[Blade / Livewire UI]
-  A[Admin] --> WEB
-  WEB --> AUTH[Authentication + Policies]
-  AUTH --> APP[Application Controllers / Actions]
-  APP --> DOMAIN[Domain Services]
-  DOMAIN --> CALC[Pure CF Calculator]
-  DOMAIN --> FC[Forward Chaining Fact Engine]
-  DOMAIN --> KB[Knowledge Base Validator / Publisher]
-  APP --> ORM[Eloquent Models]
-  ORM --> DB[(MySQL)]
-  APP --> AUDIT[Audit Log]
+  U[User] --> UI[Blade]
+  A[Admin] --> UI
+  UI --> AUTH[Auth dan role]
+  AUTH --> C[Controllers]
+  C --> D[DiagnosisService]
+  D --> R[Relasi kerusakan dan gejala]
+  D --> CF[CF Calculator]
+  D --> FC[Forward Chaining]
+  D --> DB[(MySQL)]
+  C --> CAT[Admin Catalog Controller]
+  CAT --> DB
 ```
 
-Konsultasi: request tervalidasi → sesi dan versi aktif → gejala yang dipilih → aturan sumber gejala-ke-dugaan kerusakan ditelusuri otomatis → kalkulasi CF server-side → simpan trace snapshot dan tampilkan hasil. Tidak ada input fakta atau pemeriksaan lanjutan terpisah. Publish knowledge base tidak boleh mengubah versi yang sedang dipakai sesi historis.
+Alur konsultasi: sesi milik user dibuat → user memilih gejala dan tingkat keyakinan → server mengambil bobot tiap pasangan gejala/kerusakan → CF dan fakta turunan dihitung → jawaban, bukti, hasil, dan trace disimpan dalam satu transaksi.
 
-## Lapisan aplikasi
+## Modul dan batas tanggung jawab
 
-| Lapisan | Tanggung jawab |
+| Komponen | Tanggung jawab |
 |---|---|
-| Routes / Middleware | Route name, auth, role access, throttle, binding |
-| Controllers / Livewire | Orkestrasi tipis, validasi input, hasil response; tanpa rumus domain |
-| Form Requests / Livewire validation | Bentuk, rentang, kepemilikan dan validasi input |
-| Policies | Autorisasi admin, user, dan kepemilikan konsultasi |
-| Application services | `DiagnosisService`, `KnowledgeBasePublisher`, `KnowledgeSourceValidator` |
-| Domain service | `CertaintyFactorCalculator` murni, deterministik, tanpa akses database |
-| Models / Repositories bila perlu | Relasi dan persistensi Eloquent; hindari abstraksi repository tanpa kebutuhan nyata |
-| Presenter / Resource | Membentuk penjelasan dan format tampilan tanpa mengubah nilai domain |
-| Database | Foreign key, unique/check constraints, transaksi dan indeks |
+| `KnowledgeCatalogController` | CRUD komponen, kerusakan, gejala, serta menghubungkan gejala dan bobotnya ke kerusakan |
+| `DamageSymptomRule` | Relasi langsung satu kerusakan dan satu gejala, bobot pakar, dan status aktif |
+| `DiagnosisService` | Membuat sesi, memvalidasi pilihan, menghitung CF, menurunkan fakta, dan menyimpan snapshot hasil |
+| `AnswerScaleLabel` | Menyediakan label dan nilai tingkat pengalaman yang tetap; nilai tetap divalidasi server-side |
+| `CertaintyFactorCalculator` | Kalkulasi evidence, penggabungan CF dan status konflik tanpa query database |
+| `ForwardChainingEngine` | Membentuk fakta awal, fakta turunan, dan ringkasan hubungan yang memicu hasil |
+| `Policies` | Membatasi operasi admin dan memastikan user hanya mengakses konsultasi miliknya |
 
-## Komponen yang direncanakan
+Tidak ada controller, model, route, atau halaman admin untuk sumber, basis pengetahuan berversi, publish, maupun audit perubahan.
 
-- `DiagnosisService`: membuat sesi, menetapkan versi aktif, validasi jawaban, mengorkestrasi perhitungan dan persistensi.
-- `CertaintyFactorCalculator`: menerima bukti tervalidasi; mengembalikan langkah kontribusi, kombinasi dan status konflik.
-- `ForwardChainingEngine`: menurunkan dugaan kerusakan dari gejala terpilih memakai aturan aktif dan menyimpan fakta awal, hasil turunan, serta provenance. Sumber saat ini hanya mendukung relasi langsung gejala → dugaan kerusakan; fakta perantara atau premis gabungan tidak boleh direka.
-- `KnowledgeSourceValidator`: memeriksa provenance, MB/MD, kode, duplikasi, relasi, cakupan, dan keselamatan.
-- `KnowledgeBasePublisher`: menerbitkan draft secara atomik, menutup status versi sebelumnya tanpa menghapusnya, mencatat audit.
-- `Policies`: mengunci resource admin dan memastikan user hanya mengakses record miliknya.
-- Models utama: `User`, `HardwareComponent`, `DamageHypothesis`, `Symptom`, `Solution`, `KnowledgeSource`, `KnowledgeBaseVersion`, `KnowledgeRule`, `AnswerScaleOption`, `DiagnosisSession`, `DiagnosisAnswer`, `DiagnosisResult`, `DiagnosisEvidence`, `DiagnosisResultSolution`, `KnowledgeAuditLog`.
+## Relasi data konsultasi
 
-## Batas kepercayaan
+Satu komponen memiliki banyak kerusakan. Kerusakan dan gejala terhubung lewat `damage_symptom_rules`; satu kerusakan dapat memiliki banyak gejala dan satu gejala dapat menunjang beberapa kerusakan. Setiap pasangan memiliki bobot CF pakar tersendiri. Relasi many-to-many menjaga struktur dataset yang memang memakai satu gejala untuk beberapa kemungkinan kerusakan.
 
-Browser tidak dipercaya untuk role, CF_user numerik, CF_pakar, MB/MD, versi aktif, hasil, atau ID pemilik. Browser hanya mengirim ID opsi tingkat keyakinan; server memvalidasi bahwa tiap gejala terpilih memiliki satu opsi positif pada skala versi sesi, lalu mengambil CF_user dari basis data. Fakta awal inferensi berasal dari gejala yang sama; dugaan turunan ditentukan otomatis oleh aturan aktif. Draft admin tidak dipakai kalkulator publik. Hanya versi published yang lolos validasi digunakan untuk konsultasi baru.
+Perubahan katalog langsung digunakan oleh sesi konsultasi baru. Sesi lama tetap menampilkan hasil dari snapshot jawaban, nama kerusakan, bukti, dan saran yang tersimpan ketika sesi dihitung.
 
-## Transaksi dan konsistensi
+## Keamanan dan konsistensi
 
-Simpan hasil konsultasi beserta evidence dalam satu transaksi; jika salah satu gagal, jangan tinggalkan hasil parsial. Publish versi dan audit terkait juga transaksional. Gunakan snapshot nilai yang digunakan pada saat konsultasi agar perubahan master data tidak mengubah interpretasi historis. Kunci urutan pemrosesan berdasarkan kode gejala (atau urutan eksplisit berversi) dan uji hasil deterministik nanti.
+- Role, ID kepemilikan, CF_user, CF_pakar, dan hasil akhir tidak dipercaya dari browser.
+- CF_user dipetakan dari nilai pilihan yang diizinkan oleh `AnswerScaleLabel`; CF_pakar dibaca dari `damage_symptom_rules`.
+- Semua gejala harus aktif dan memiliki setidaknya satu relasi aktif ke kerusakan dan komponen aktif.
+- Penyimpanan jawaban, bukti, hasil, dan trace berada dalam satu transaksi.
+- Penghapusan relasi gejala tidak menghapus snapshot hasil konsultasi lama.
+- Tidak ada log audit perubahan katalog/role. Pembatasan akses tetap ditegakkan melalui middleware dan policy.
 
-## Operasi dan lingkungan
+## Migrasi penyederhanaan
 
-Sebelum implementasi, siapkan koneksi database yang berhasil, baseline Git, dan selesaikan `php artisan boost:install` sesuai instruksi repo. Kelola rahasia lewat `.env`, nonaktifkan debug di produksi, siapkan backup dan migrasi rollback plan. Detail deploy ditetapkan pada fase deployment; jangan anggap environment lokal siap hanya karena `.env` ada.
+Migrasi `2026_12_10_110000_simplify_knowledge_catalog` menyalin relasi aktif dari versi published terakhir atau, bila belum ada, versi dengan ID tertinggi. Setelah pemindahan, migration menghapus tabel versi, sumber, skala tersimpan, aturan versi, serta audit; kolom versi/sumber dari tabel terkait juga dihapus. Migration juga menghapus jejak sumber dari bukti lama. Migrasi ini forward-only karena data versi, metadata sumber, dan log audit memang dihapus sesuai rancangan baru. Migrasi belum dijalankan pada database lokal.

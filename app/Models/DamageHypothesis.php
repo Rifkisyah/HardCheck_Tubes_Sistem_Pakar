@@ -5,9 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'hardware_component_id', 'name', 'description', 'scope', 'is_active'])]
+#[Fillable(['code', 'hardware_component_id', 'name', 'description', 'is_active'])]
 class DamageHypothesis extends Model
 {
     protected function casts(): array
@@ -20,9 +21,16 @@ class DamageHypothesis extends Model
         return $this->belongsTo(HardwareComponent::class);
     }
 
-    public function knowledgeRules(): HasMany
+    public function symptomRules(): HasMany
     {
-        return $this->hasMany(KnowledgeRule::class);
+        return $this->hasMany(DamageSymptomRule::class);
+    }
+
+    public function symptoms(): BelongsToMany
+    {
+        return $this->belongsToMany(Symptom::class, 'damage_symptom_rules')
+            ->withPivot(['cf_expert', 'is_active'])
+            ->withTimestamps();
     }
 
     public function solutions(): HasMany

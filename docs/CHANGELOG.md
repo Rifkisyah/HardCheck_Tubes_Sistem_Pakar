@@ -2,6 +2,26 @@
 
 Perubahan penting pada data dan dokumentasi dicatat di sini. Status pekerjaan tetap bersumber dari [PROGRESS.md](PROGRESS.md). Tanggal memakai kalender Asia/Jakarta.
 
+## 2026-12-10 — Penyederhanaan admin dan skema data
+
+- Admin kini diarahkan ke katalog komponen, kerusakan, gejala, dan hubungan gejalanya. Halaman, route, controller, dan model sumber, versi basis pengetahuan, publish, serta audit perubahan dihapus.
+- Relasi langsung `damage_symptom_rules` menyimpan satu bobot CF pakar per pasangan. Satu kerusakan dapat memiliki banyak gejala; satu gejala dapat terkait dengan beberapa kerusakan seperti pada dataset.
+- Diagnosis dan dashboard memakai relasi langsung; sesi konsultasi baru tidak lagi memerlukan versi basis pengetahuan. Snapshot sesi lama tetap dipertahankan.
+- Seeder menggunakan tabel relasi baru. Migration memindahkan relasi aktif dari versi published terakhir atau versi ID terbesar, mempertahankan sesi/hasil lama, lalu menghapus tabel dan kolom metadata sumber/versi/audit. Migration forward-only diterapkan pada database MySQL `hardcheck` pada 2026-12-10; 47 relasi dan tabel/indeks baru terverifikasi, tabel metadata lama tidak lagi tercantum.
+- Memperbarui Overview, PRD, arsitektur, database/ERD, desain CF, panduan UI, checklist keamanan, roadmap, dan PROGRESS. Tes dan browser dilewati sesuai arahan.
+
+## 2026-12-10 — Katalog kerusakan ringkas
+
+- Daftar kerusakan admin kini berada dalam container dengan tinggi terbatas dan scroll mandiri.
+- Gejala dan pengaturan bobot berada di dalam kartu kerusakan yang dapat dibuka/tutup; dialog edit dipindahkan ke luar container agar tidak terpotong.
+- Panduan UI/UX dan catatan KB-04 di PROGRESS diperbarui. Browser tidak dijalankan sesuai arahan.
+
+## 2026-12-10 — Modul admin terpisah
+
+- Modul Komponen, Kerusakan, dan Gejala kini memiliki halaman serta tautan dashboard/navigasi masing-masing; `/admin/catalog` mengarahkan ke modul Komponen.
+- Daftar gejala dalam kartu kerusakan dibatasi pada container scroll. Bobot, status, tombol simpan, dan lepas disusun dalam grid yang sejajar dan responsif.
+- PROGRESS, DEVELOPMENT-ROADMAP, dan UI-UX-GUIDELINES diperbarui. Browser tidak dijalankan sesuai arahan.
+
 ## 2026-12-10 — Tingkat pengalaman per gejala
 
 - Checkbox gejala kini membuka kartu pilihan tingkat keyakinan yang memakai opsi positif dari skala versi pengetahuan aktif. Kalimat pilihan menjelaskan seberapa yakin user mengalami gejala tanpa menampilkan nilai CF.

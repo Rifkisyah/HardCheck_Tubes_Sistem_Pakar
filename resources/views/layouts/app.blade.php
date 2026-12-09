@@ -37,11 +37,10 @@
                                 <x-clay.icon name="chevron-down" class="size-4 text-[#475569]" />
                             </summary>
                             <div class="glass-card-dense absolute right-0 z-20 mt-3 grid min-w-64 gap-1 rounded-[24px] p-3">
-                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.knowledge.index') }}">Basis pengetahuan</a>
-                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.catalog.index') }}">Katalog hardware</a>
-                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.sources.index') }}">Sumber</a>
+                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.components.index') }}">Komponen</a>
+                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.damages.index') }}">Kerusakan</a>
+                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.symptoms.index') }}">Gejala</a>
                                 <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.users.index') }}">Akun dan role</a>
-                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.audit.index') }}">Audit</a>
                             </div>
                         </details>
                     @endif
@@ -70,11 +69,10 @@
                         @if (auth()->user()->isAdmin())
                             <div class="my-1 h-px bg-[#CBD5E1]/60"></div>
                             <p class="font-display px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#475569]">Administrasi</p>
-                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.knowledge.index') }}">Basis pengetahuan</a>
-                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.catalog.index') }}">Katalog hardware</a>
-                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.sources.index') }}">Sumber</a>
+                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.components.index') }}">Komponen</a>
+                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.damages.index') }}">Kerusakan</a>
+                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.symptoms.index') }}">Gejala</a>
                             <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.users.index') }}">Akun dan role</a>
-                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.audit.index') }}">Audit</a>
                         @endif
                         <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('profile.edit') }}">Profil</a>
                         <form class="mt-1 border-t border-[#CBD5E1]/60 pt-2" method="POST" action="{{ route('logout') }}">

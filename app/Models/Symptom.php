@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['code', 'question', 'explanation', 'is_active'])]
 class Symptom extends Model
@@ -14,8 +15,15 @@ class Symptom extends Model
         return ['is_active' => 'boolean'];
     }
 
-    public function knowledgeRules(): HasMany
+    public function damageSymptomRules(): HasMany
     {
-        return $this->hasMany(KnowledgeRule::class);
+        return $this->hasMany(DamageSymptomRule::class);
+    }
+
+    public function damageHypotheses(): BelongsToMany
+    {
+        return $this->belongsToMany(DamageHypothesis::class, 'damage_symptom_rules')
+            ->withPivot(['cf_expert', 'is_active'])
+            ->withTimestamps();
     }
 }

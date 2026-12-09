@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['diagnosis_result_id', 'symptom_id', 'symptom_snapshot', 'cf_user', 'mb', 'md', 'cf_expert', 'cf_evidence', 'step_order', 'combined_before', 'combined_after', 'step_status', 'source_snapshot'])]
+#[Fillable(['diagnosis_result_id', 'symptom_id', 'symptom_snapshot', 'cf_user', 'mb', 'md', 'cf_expert', 'cf_evidence', 'step_order', 'combined_before', 'combined_after', 'step_status'])]
 class DiagnosisEvidence extends Model
 {
     protected function casts(): array
