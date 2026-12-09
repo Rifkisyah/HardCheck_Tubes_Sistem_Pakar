@@ -19,14 +19,16 @@ Pengguna sering sulit menghubungkan gejala dengan komponen yang mungkin bermasal
 
 - Registrasi/login user, login admin yang role-nya ditetapkan secara aman, pengelolaan sesi dan profil.
 - Master komponen, hipotesis kerusakan, gejala, solusi, sumber, aturan MB/MD, versi basis pengetahuan, skala jawaban.
-- Konsultasi bertahap; input sembilan jawaban; tidak tahu = 0; jawaban yang tidak dipilih tidak dikirim sebagai bukti.
+- Konsultasi dimulai dengan memilih satu atau lebih gejala yang benar-benar dialami; gejala terpilih menjadi evidence positif CF_user=+1, sedangkan gejala yang tidak dipilih diabaikan.
+- Forward Chaining berjalan otomatis dari gejala yang dipilih. Tidak ada fakta awal atau pemeriksaan tambahan yang harus dipilih user. Aturan sumber aktif menurunkan dugaan kerusakan; sistem menampilkan fakta awal, dugaan turunan, dan jejak aturan.
+- Aturan yang tersedia saat ini hanya relasi langsung gejala → dugaan kerusakan. Fakta perantara/aturan majemuk baru dapat ditambahkan setelah memiliki sumber dan validasi domain yang sah.
 - Kalkulasi signed CF dan kombinasi per hipotesis; hasil berperingkat tanpa ambang diagnosis buatan.
 - Rincian bukti, riwayat dan snapshot untuk reproduksibilitas.
 - Audit perubahan pengetahuan, validasi dan status publish.
 
 ### Di luar versi pertama
 
-Deteksi otomatis/IoT, diagnosis probabilistik/statistik, layanan teknisi, transaksi, chat, upload file pengguna, Forward Chaining, dan rekomendasi tindakan berisiko tanpa peninjauan ahli.
+Deteksi otomatis/IoT, diagnosis probabilistik/statistik, layanan teknisi, transaksi, chat, upload file pengguna, serta rekomendasi tindakan berisiko tanpa peninjauan ahli.
 
 ## 5. Persyaratan fungsional
 
@@ -37,9 +39,10 @@ Deteksi otomatis/IoT, diagnosis probabilistik/statistik, layanan teknisi, transa
 | FR-03 | Admin mengelola master data | CRUD tervalidasi, kode unik, relasi terjaga, data yang sudah dipakai tidak hilang tanpa kebijakan |
 | FR-04 | Admin menyusun knowledge base draft | Draft dapat dimulai kosong dengan skala default atau menyalin rule/skala dari draft/published; rule memiliki gejala, hipotesis, MB, MD dan provenance; nilai di luar [0,1] ditolak; perubahan draft tidak mengubah versi sumber |
 | FR-05 | Admin mengelola, memvalidasi dan menerbitkan versi | Daftar versi dapat dicari menurut kode/catatan/pembuat dan difilter status; admin melihat ringkasan dan blocker sebelum publish; publish hanya tersedia setelah validasi lulus, divalidasi ulang secara atomik, dan dicatat dalam audit |
-| FR-06 | User mengisi konsultasi | Jika belum ada versi published, dashboard menjelaskan konsultasi belum tersedia dan tidak menawarkan CTA aktif. Jika tersedia, wizard menampilkan satu gejala per langkah; pilihan disusun satu kolom dan memakai kalimat yang merujuk ke gejala, tanpa mengubah nilai CF_user; pertanyaan dapat dilewati tanpa kontribusi; Tidak Tahu = 0; semua pilihan dapat ditinjau sebelum kirim dan submit ganda dicegah saat penghitungan |
-| FR-07 | Sistem menghitung CF | Kalkulasi dilakukan server-side dari versi aktif dan input tervalidasi; urutan stabil; angka presisi tidak dibulatkan sebelum tampilan |
-| FR-08 | Sistem menjelaskan hasil | Per hipotesis ada nilai, urutan, bukti dan kontribusi; snapshot jawaban termasuk pilihan netral ditampilkan terpisah; tidak menyebut nilai sebagai probabilitas |
+| FR-06 | User memilih gejala konsultasi | Jika versi published tersedia, daftar menampilkan gejala hardware aktif sebagai checkbox; user memilih gejala yang dialami, meninjau pilihan, lalu mengirim. Hanya pilihan tercentang disimpan sebagai evidence; gejala lain tidak ditafsirkan sebagai tidak terjadi |
+| FR-07 | Sistem menghitung CF | Setiap gejala terpilih dipetakan ke CF_user +1 dan dihitung server-side dengan CF_pakar versi sesi; urutan stabil dan angka tidak dibulatkan sebelum tampilan |
+| FR-07a | Sistem menelusuri fakta dengan Forward Chaining | Gejala yang dipilih menjadi fakta awal; aturan pengetahuan aktif dijalankan otomatis; fakta kerusakan turunan dan trace aturan/sumber disimpan bersama sesi tanpa input pemeriksaan tambahan |
+| FR-08 | Sistem menjelaskan hasil | Per hipotesis ada nilai, urutan, bukti dan kontribusi; snapshot gejala terpilih ditampilkan terpisah; tidak menyebut nilai sebagai probabilitas |
 | FR-09 | User melihat riwayat sendiri | Daftar/detail dibatasi ke pemilik; filter status, ringkasan jumlah jawaban/indikasi, dan tautan hasil/lanjut tersedia; snapshot basis pengetahuan membuat hasil lama tetap dapat dijelaskan |
 | FR-10 | Admin meninjau audit/laporan | Perubahan menyertakan pelaku, waktu, entitas dan nilai sebelum/sesudah; admin dapat mencari/filter menurut aksi/jenis data dan pagination mempertahankan filter; log tidak membocorkan rahasia |
 | FR-11 | Saran keselamatan dikendalikan | Hanya tindakan yang lolos review dapat muncul; peringatan dan batas tindakan terlihat dekat dengan saran |
@@ -75,17 +78,18 @@ Login → buka draft versi baru → periksa sumber → kelola komponen, hipotesi
 
 ### User
 
-Daftar/login → dashboard → mulai konsultasi (versi aktif ditetapkan) → jawab gejala yang tersedia dengan tingkat keyakinan atau Tidak Tahu → tinjau jawaban → kirim → sistem hitung dan simpan → baca indikasi, alasan, keterbatasan serta tindakan aman → buka riwayat kapan saja.
+Daftar/login → dashboard → mulai konsultasi (versi aktif ditetapkan) → pilih gejala yang dialami → tinjau pilihan → kirim → sistem menjalankan aturan dan menghitung CF otomatis → baca dugaan kerusakan, tingkat keyakinan, dan trace sumber.
 
 ### Konsultasi dan CF
 
 1. Server mengikat sesi ke versi knowledge base published saat konsultasi dimulai.
-2. Jawaban berlabel dikonversi ke CF_user: `[-1.0, -0.8, -0.6, -0.4, 0, +0.4, +0.6, +0.8, +1.0]`. “Tidak Tahu” adalah 0; gejala tidak dijawab tidak menghasilkan kontribusi.
+2. Setiap gejala yang dicentang user ditetapkan CF_user +1. Gejala yang tidak dicentang tidak menghasilkan kontribusi dan tidak dianggap sebagai bukti negatif.
 3. Server mengambil CF_pakar terpercaya dari aturan versi itu (`MB - MD`), bukan dari request browser.
 4. Setiap bukti: `CF_evidence = CF_user × CF_pakar`.
 5. Bukti digabung per hipotesis dengan rumus signed CF dan urutan deterministik. Konflik sempurna +1/-1 ditandai sebagai konflik; tidak dipaksa menjadi angka.
 6. Hasil positif diurutkan menurun. Tidak ada threshold yang dikarang; jika tidak ada bukti positif yang bermakna, hasil menyatakan informasi belum cukup.
-7. Simpan jawaban, versi, kontribusi, langkah kombinasi, hasil, dan snapshot saran. Tampilkan bahwa hasil adalah indikasi berbasis pengetahuan.
+7. Jalankan aturan secara otomatis dari fakta gejala yang dipilih. Jangan menampilkan form pemeriksaan atau fakta awal terpisah. Simpan snapshot aturan yang digunakan dan bedakan dugaan turunan dari gejala awal.
+8. Simpan pilihan gejala, versi, kontribusi, langkah kombinasi, hasil, dan snapshot saran. Tampilkan bahwa hasil adalah indikasi berbasis pengetahuan.
 
 ## 9. Metrik dan kriteria rilis
 

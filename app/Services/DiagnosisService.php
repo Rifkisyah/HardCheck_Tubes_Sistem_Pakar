@@ -2,12 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\AnswerScaleOption;
 use App\Models\DamageHypothesis;
 use App\Models\DiagnosisSession;
 use App\Models\KnowledgeBaseVersion;
 use App\Models\User;
-use App\Support\AnswerScaleLabel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -15,7 +13,8 @@ class DiagnosisService
 {
     public function __construct(
         private readonly CertaintyFactorCalculator $calculator,
-        private readonly AnswerScaleLabel $answerScaleLabel,
+        private readonly ForwardChainingEngine $forwardChainingEngine,
+        private readonly ConsultationSymptomPresenter $symptomPresenter,
     ) {}
 
     public function start(User $user): DiagnosisSession
@@ -27,7 +26,7 @@ class DiagnosisService
 
         if ($version === null) {
             throw ValidationException::withMessages([
-                'knowledge_base' => 'Konsultasi belum tersedia karena basis pengetahuan belum diterbitkan.',
+                'knowledge_base' => 'Konsultasi belum tersedia. Silakan coba lagi nanti.',
             ]);
         }
 
@@ -38,14 +37,18 @@ class DiagnosisService
         ]);
     }
 
-    /** @param array<int|string, int|string|null> $submittedAnswers */
-    public function submit(DiagnosisSession $session, User $user, array $submittedAnswers): DiagnosisSession
+    /** @param list<int|string> $selectedSymptomIds */
+    public function submit(
+        DiagnosisSession $session,
+        User $user,
+        array $selectedSymptomIds,
+    ): DiagnosisSession
     {
-        return DB::transaction(function () use ($session, $user, $submittedAnswers): DiagnosisSession {
+        return DB::transaction(function () use ($session, $user, $selectedSymptomIds): DiagnosisSession {
             $lockedSession = DiagnosisSession::query()
                 ->whereBelongsTo($user)
                 ->lockForUpdate()
-                ->with('version.answerScaleOptions')
+                ->with('version')
                 ->findOrFail($session->id);
 
             if ($lockedSession->status !== 'in_progress') {
@@ -64,29 +67,21 @@ class DiagnosisService
                 ->pluck('symptom_id')
                 ->unique()
                 ->map(fn ($id): int => (int) $id);
-            $scaleOptions = $version->answerScaleOptions->keyBy('id');
-            $normalizedAnswers = [];
+            $normalizedSymptomIds = collect($selectedSymptomIds)
+                ->map(fn (int|string $symptomId): int => (int) $symptomId)
+                ->unique()
+                ->values();
 
-            foreach ($submittedAnswers as $symptomId => $optionId) {
-                if (! is_numeric($symptomId) || $optionId === null || $optionId === '') {
-                    continue;
-                }
-
-                $symptomId = (int) $symptomId;
-                $optionId = (int) $optionId;
-                $option = $scaleOptions->get($optionId);
-
-                if (! $allowedSymptomIds->contains($symptomId) || ! $option instanceof AnswerScaleOption) {
+            foreach ($normalizedSymptomIds as $symptomId) {
+                if (! $allowedSymptomIds->contains($symptomId)) {
                     throw ValidationException::withMessages([
-                        'answers' => 'Jawaban memuat gejala atau pilihan yang tidak termasuk dalam versi konsultasi ini.',
+                        'selected_symptoms' => 'Pilihan memuat gejala yang tidak termasuk dalam versi konsultasi ini.',
                     ]);
                 }
-
-                $normalizedAnswers[$symptomId] = $option;
             }
 
             $symptoms = $version->knowledgeRules()
-                ->whereIn('symptom_id', array_keys($normalizedAnswers))
+                ->whereIn('symptom_id', $normalizedSymptomIds->all())
                 ->with('symptom')
                 ->get()
                 ->pluck('symptom')
@@ -94,26 +89,18 @@ class DiagnosisService
                 ->unique('id')
                 ->keyBy('id');
 
-            foreach ($normalizedAnswers as $symptomId => $option) {
-                $symptom = $symptoms->get($symptomId);
-
-                if ($symptom === null) {
-                    throw ValidationException::withMessages([
-                        'answers' => 'Gejala yang dipilih tidak lagi tersedia pada versi konsultasi ini.',
-                    ]);
-                }
-
+            foreach ($symptoms as $symptom) {
                 $lockedSession->answers()->create([
                     'symptom_id' => $symptom->id,
-                    'label_snapshot' => $this->answerScaleLabel->display($option),
-                    'cf_user' => $option->cf_user,
-                    'question_snapshot' => $symptom->question,
+                    'label_snapshot' => 'Gejala dialami',
+                    'cf_user' => 1.0,
+                    'question_snapshot' => $this->symptomPresenter->label($symptom->code, $symptom->question),
                 ]);
             }
 
             $rules = $version->knowledgeRules()
                 ->where('is_active', true)
-                ->whereIn('symptom_id', array_keys($normalizedAnswers))
+                ->whereIn('symptom_id', $normalizedSymptomIds->all())
                 ->whereHas('damageHypothesis', fn ($query) => $query
                     ->where('is_active', true)
                     ->where('scope', 'hardware'))
@@ -125,17 +112,11 @@ class DiagnosisService
             $contributionsByDamage = [];
 
             foreach ($rules as $rule) {
-                $option = $normalizedAnswers[$rule->symptom_id] ?? null;
-
-                if ($option === null || (float) $option->cf_user === 0.0) {
-                    continue;
-                }
-
                 $contributionsByDamage[$rule->damage_hypothesis_id][] = [
                     'rule' => $rule,
-                    'cf_user' => (float) $option->cf_user,
+                    'cf_user' => 1.0,
                     'cf_evidence' => $this->calculator->calculateEvidence(
-                        (float) $option->cf_user,
+                        1.0,
                         (float) $rule->cf_expert,
                     ),
                 ];
@@ -173,6 +154,39 @@ class DiagnosisService
             }
             unset($computedResult);
 
+            $selectedSymptomFacts = $symptoms
+                ->map(fn ($symptom): array => [
+                    'code' => $symptom->code,
+                    'label' => $this->symptomPresenter->label($symptom->code, $symptom->question),
+                ])
+                ->values()
+                ->all();
+            $forwardChainingRules = $rules
+                ->map(fn ($rule): array => [
+                    'symptom_code' => $rule->symptom->code,
+                    'symptom_label' => $this->symptomPresenter->label($rule->symptom->code, $rule->symptom->question),
+                    'damage_code' => $rule->damageHypothesis->code,
+                    'damage_label' => $rule->damageHypothesis->name,
+                    'cf_expert' => (float) $rule->cf_expert,
+                    'source' => trim($rule->knowledgeSource->title.' '.($rule->source_locator ?? '')),
+                ])
+                ->values()
+                ->all();
+            $derivedDamageFacts = collect($computedResults)
+                ->map(fn (array $computedResult): array => [
+                    'code' => $computedResult['damage']->code,
+                    'label' => $computedResult['damage']->name,
+                    'cf_final' => (float) ($computedResult['calculation']['cf'] ?? 0.0),
+                    'status' => $computedResult['calculation']['status'],
+                ])
+                ->values()
+                ->all();
+            $forwardChainingTrace = $this->forwardChainingEngine->derive(
+                $selectedSymptomFacts,
+                $forwardChainingRules,
+                $derivedDamageFacts,
+            );
+
             $hasPositiveResult = false;
             $hasConflict = false;
 
@@ -198,7 +212,7 @@ class DiagnosisService
 
                     $result->evidence()->create([
                         'symptom_id' => $rule->symptom_id,
-                        'symptom_snapshot' => $rule->symptom->question,
+                        'symptom_snapshot' => $this->symptomPresenter->label($rule->symptom->code, $rule->symptom->question),
                         'cf_user' => $contribution['cf_user'],
                         'mb' => $rule->mb,
                         'md' => $rule->md,
@@ -239,6 +253,7 @@ class DiagnosisService
             $lockedSession->update([
                 'status' => 'completed',
                 'outcome_status' => $outcomeStatus,
+                'forward_chaining_trace' => $forwardChainingTrace,
                 'submitted_at' => now(),
             ]);
 

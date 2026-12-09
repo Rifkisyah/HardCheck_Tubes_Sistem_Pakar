@@ -20,7 +20,7 @@ Dokumen ini bersama [PRD](PRD.md), [arsitektur](ARCHITECTURE.md), [desain databa
 
 Sumber CF primer adalah Juan Kalyzta dan Mohammad Syafrullah (2023), “Sistem Pakar Diagnosa Kerusakan Komputer Dengan Algoritma Certainty Factor Pada Lab ICT Budi Luhur”, SKANIKA 6(1), hlm. jurnal 12–21. Audit mencocokkan 53 relasi MB/MD dengan Tabel 3, hlm. 15–16: seluruhnya cocok. Dataset terdiri dari 10 hipotesis, 33 gejala CF, dan 53 aturan; 47 aturan masuk cakupan hardware. K05 “OS Bermasalah” dan 6 relasinya adalah perangkat lunak dan tidak aktif di produk hardware. G20 belum memiliki relasi; jangan dibuatkan aturan tanpa sumber.
 
-Skala pengguna mengikuti label sembilan tingkat dari Tabel 4 sumber, kecuali keputusan eksplisit pemilik proyek: “Tidak Tahu / Tidak Yakin” dipetakan ke `0`. Nilai negatif menjadi bukti yang menentang hipotesis; jawaban 0 netral. Aturan FC dari penelitian Ma’mun dkk. tidak dicampur ke mesin CF.
+Skala pengguna pada rancangan awal mengikuti sembilan tingkat dari Tabel 4; alur konsultasi yang direvisi kini meminta user memilih gejala yang dialami, yang dipetakan ke CF_user `+1`, sementara gejala lain diabaikan. Aturan aktif yang sama menurunkan dugaan kerusakan secara otomatis dan menghasilkan trace. Rujukan Ma’mun tidak digabung karena hubungan faktanya dengan gejala pilihan belum terbukti setara.
 
 ## Pengguna dan peran
 
@@ -41,16 +41,17 @@ Skala pengguna mengikuti label sembilan tingkat dari Tabel 4 sumber, kecuali kep
 | Solusi & keselamatan | Tindakan per hipotesis, tingkat kehati-hatian, review dan status publikasi |
 | Sumber pengetahuan | Bibliografi, tabel/halaman, kutipan internal, tautan dan batas penggunaan |
 | Basis pengetahuan | Versi draft/published/retired; matriks aturan MB/MD; validasi; preview dan publish |
-| Skala jawaban | Sembilan label CF_user berversi, termasuk Tidak Tahu = 0 |
-| Konsultasi | Wizard gejala, jawaban keyakinan, review, kirim dan status proses |
+| Input konsultasi | Checkbox gejala yang dialami; pilihan aktif dihitung CF_user +1 |
+| Konsultasi | Pilih gejala yang dialami, review, kirim, tampilkan hasil dan status proses |
 | Inferensi CF | Hitung kontribusi dan gabung per hipotesis secara deterministik |
+| Forward Chaining | Menurunkan dugaan kerusakan otomatis dari gejala yang dipilih dan menyimpan trace aturan; sumber saat ini hanya mencakup relasi langsung gejala → dugaan kerusakan |
 | Hasil & penjelasan | Urutan indikasi positif, rincian bukti, keterbatasan dan saran aman |
 | Riwayat | Daftar/detail konsultasi milik pengguna dengan snapshot versi dan hasil |
 | Audit & laporan | Jejak perubahan admin; ringkasan data, konsultasi dan validasi |
 
 ## Batasan awal
 
-Tidak ada pemindaian otomatis, pembacaan sensor, perbaikan jarak jauh, konfirmasi komponen rusak, atau mesin Forward Chaining. Tindakan yang berisiko—terutama instruksi “jumper PSU”—tidak boleh ditampilkan sebelum ditinjau teknisi kompeten. Hindari instruksi membuka PSU atau menyentuh rangkaian bertegangan.
+Tidak ada pemindaian otomatis, pembacaan sensor, perbaikan jarak jauh, atau konfirmasi fisik komponen rusak. Forward Chaining dimulai otomatis dari gejala terpilih; CF tetap dihitung sesuai rumusnya. Fakta perantara dan aturan gabungan hanya boleh ditambahkan jika ada sumber yang tervalidasi. Tindakan berisiko—terutama instruksi jumper PSU atau penggantian komponen—tidak boleh ditampilkan sebelum ditinjau teknisi kompeten. Hindari instruksi membuka PSU atau menyentuh rangkaian bertegangan.
 
 ## Definisi berhasil
 

@@ -2,6 +2,22 @@
 
 Perubahan penting pada data dan dokumentasi dicatat di sini. Status pekerjaan tetap bersumber dari [PROGRESS.md](PROGRESS.md). Tanggal memakai kalender Asia/Jakarta.
 
+## 2026-12-10 — Pohon penalaran dataset
+
+- Mendokumentasikan 47 relasi gejala-ke-kerusakan CF hardware dan pohon tanya-jawab Forward Chaining Ma’mun secara terpisah di [REASONING-TREE.md](REASONING-TREE.md).
+- Menandai konflik cabang G010 “Tidak” pada sumber Ma’mun; diagram tidak memilih kesimpulan yang tidak konsisten.
+
+## 2026-12-09 — Konsultasi berbasis pilihan gejala
+
+- Mengganti wizard menjadi pilihan gejala satu kolom dengan istilah yang lebih mudah dipahami. Inferensi berjalan otomatis dari gejala yang dicentang; form fakta awal dan pemeriksaan lanjutan dihapus.
+- Menyimpan fakta awal gejala, dugaan kerusakan turunan, trace aturan aktif, dan provenance dalam snapshot sesi. CF tetap dihitung dengan rumus serta knowledge rule yang sama.
+- Menyederhanakan halaman user: menyembunyikan angka CF, kode/isi aturan, sumber, trace teknis, dan rincian perhitungan; halaman hasil memperlihatkan gejala awal, temuan baru, dan ringkasan proses dalam bahasa sehari-hari.
+- Menambahkan skor “Kekuatan indikasi” 0–100 yang mudah dibandingkan, dengan keterangan bahwa skor bukan peluang atau jaminan kerusakan.
+- Menambahkan pencarian gejala dan wadah bergulir dengan tinggi terbatas untuk daftar gejala dan daftar hasil kerusakan.
+- Memperjelas kartu keselamatan dashboard: hasil belum memastikan bagian yang rusak, risiko power supply dijelaskan tanpa singkatan, dan instruksi keselamatan dibuat spesifik.
+- Sumber yang tersedia mendukung relasi langsung gejala → dugaan kerusakan. Fakta perantara atau aturan majemuk tidak ditambahkan tanpa sumber tervalidasi; task FC tetap `IN PROGRESS`.
+- Migrasi kolom JSON trace berhasil diterapkan pada database lokal. CON-01, CON-02 dan FC-01 tetap `IN PROGRESS`; test/browser tidak dijalankan sesuai arahan.
+
 ## 2026-12-02 — Perbaikan pengurutan hasil konsultasi di MySQL
 
 - Mengganti ekspresi `ORDER BY rank IS NULL` pada pemuatan hasil dengan ``CASE WHEN `rank` IS NULL THEN 1 ELSE 0 END``; identifier `rank` sekarang di-quote dan urutan hasil tetap menempatkan nilai null di belakang.

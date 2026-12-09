@@ -46,9 +46,10 @@ Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Stat
 | ID | Prioritas | Task | Status | Kriteria keberhasilan |
 |---|---|---|---|---|
 | CF-01 | P0 | Implementasi kalkulator CF murni | IN PROGRESS | Kalkulator server-side dan trace kombinasi dibuat; kolom penyimpanan status/rumus trace menggunakan `LONGTEXT`; acceptance belum ditutup sebelum verifikasi |
-| CON-01 | P0 | Wizard konsultasi dan validasi jawaban | IN PROGRESS | Satu gejala per langkah; pilihan satu kolom dengan kalimat kontekstual; pemetaan CF_user tidak berubah; progress, kembali/lanjut, review ringkasan, lewati=tanpa bukti, dan Tidak Tahu=0; pemeriksaan alur ditunda |
-| CON-02 | P0 | Persistensi hasil, evidence dan snapshots | IN PROGRESS | Jawaban/evidence/hasil/saran tersimpan dalam transaksi; `step_status` mampu menyimpan trace panjang; snapshot jawaban ditampilkan terpisah dari evidence; pemeriksaan ditunda |
-| CON-03 | P0 | Halaman hasil dan penjelasan | IN PROGRESS | CF, trace, konflik, peringatan keselamatan, dan snapshot pilihan termasuk nilai netral 0 ditampilkan; pengurutan hasil memakai CASE dengan identifier `rank` ter-quote agar kompatibel dengan MySQL; review UI ditunda |
+| CON-01 | P0 | Wizard pemilihan gejala dan validasi konsultasi | IN PROGRESS | Checkbox satu kolom dengan bahasa awam, ringkasan pilihan dan persetujuan submit; tidak meminta fakta awal atau pemeriksaan lanjutan; pemeriksaan alur ditunda |
+| CON-02 | P0 | Persistensi hasil, evidence dan snapshots | IN PROGRESS | Jawaban/evidence/hasil/saran dan trace FC tersimpan dalam transaksi; migrasi JSON trace telah diterapkan lokal; snapshot gejala, aturan dan fakta terpisah; pemeriksaan ditunda |
+| CON-03 | P0 | Halaman hasil dan penjelasan | IN PROGRESS | CF, trace, konflik, peringatan keselamatan, dan snapshot gejala yang dipilih ditampilkan; pengurutan hasil memakai CASE dengan identifier `rank` ter-quote agar kompatibel dengan MySQL; review UI ditunda |
+| FC-01 | P0 | Inferensi Forward Chaining pada konsultasi | IN PROGRESS | Gejala terpilih memicu aturan sumber dan dugaan kerusakan otomatis dengan trace; saat ini hanya relasi langsung tersedia. Rantai fakta perantara butuh rule set tervalidasi; pengujian ditunda |
 | HIST-01 | P1 | Riwayat konsultasi user | IN PROGRESS | Daftar milik user aktif dengan filter status, ringkasan jawaban/indikasi, pagination, serta tautan hasil/lanjut; pemeriksaan ditunda |
 
 ## Fase 5 — Verifikasi, keamanan dan rilis
@@ -62,5 +63,5 @@ Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Stat
 
 ## Urutan dependensi utama
 
-`PLAN-03 approval → PRE-01..PRE-05 → AUTH-01/02 → KB-01..06 → CF-01 → CON-01..03 → HIST-01 → SEC-01/QA-01 → OPS-01/REL-01`.
+`PLAN-03 approval → PRE-01..PRE-05 → AUTH-01/02 → KB-01..06 → CF-01 → CON-01 → FC-01 → CON-02/03 → HIST-01 → SEC-01/QA-01 → OPS-01/REL-01`.
 Migrasi, import data, dan koneksi MySQL kini telah diverifikasi. UI-01 tetap tidak boleh mengubah semantik CF. Task `BLOCKED` harus menyebut dependensi pembuka dalam PROGRESS.

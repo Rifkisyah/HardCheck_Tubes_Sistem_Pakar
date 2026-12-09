@@ -4,7 +4,7 @@
 
 Rancangan implementasi: CF untuk merangking indikasi kerusakan hardware berdasarkan jawaban pengguna dan aturan pakar. Nilai CF adalah keyakinan relatif menurut basis pengetahuan ini, bukan probabilitas statistik, bukan jaminan, dan bukan konfirmasi pemeriksaan fisik. Sistem tidak memakai ambang diagnosis karena sumber tidak menetapkan threshold.
 
-Sumber aturan: Juan Kalyzta dan Mohammad Syafrullah (2023), SKANIKA 6(1), Tabel 3 hlm. jurnal 15–16. Audit 53 relasi menemukan kecocokan penuh dengan spreadsheet. Dari 10 hipotesis dan 33 gejala, 47 aturan hardware dipertahankan sebagai kandidat; K05 “OS Bermasalah” dan enam relasinya berada di luar cakupan hardware. G20 belum memiliki relasi dan tidak boleh dipasangkan ke hipotesis tanpa sumber. Penelitian Ma’mun dkk. menggunakan Forward Chaining; aturan FC disimpan terpisah dan tidak dipakai pada mesin CF.
+Sumber aturan: Juan Kalyzta dan Mohammad Syafrullah (2023), SKANIKA 6(1), Tabel 3 hlm. jurnal 15–16. Audit 53 relasi menemukan kecocokan penuh dengan spreadsheet. Dari 10 hipotesis dan 33 gejala, 47 aturan hardware dipertahankan sebagai kandidat; K05 “OS Bermasalah” dan enam relasinya berada di luar cakupan hardware. G20 belum memiliki relasi dan tidak boleh dipasangkan ke hipotesis tanpa sumber. Rujukan Ma’mun dkk. tidak digabung karena fakta dan jalur aturannya tidak terbukti setara dengan gejala pilihan user.
 
 ## Skala keyakinan pengguna
 
@@ -20,23 +20,9 @@ Sumber aturan: Juan Kalyzta dan Mohammad Syafrullah (2023), SKANIKA 6(1), Tabel 
 | Hampir Pasti | +0.8 |
 | Pasti | +1.0 |
 
-Nilai 0 untuk Tidak Tahu adalah keputusan pemilik proyek. Jawaban itu netral; ia tidak mendukung maupun menentang hipotesis. Gejala yang dilewati bukan jawaban tidak tahu: gejala yang tidak dijawab tidak menyumbang evidence dan tidak disimpan sebagai jawaban. Skala dibekukan per versi knowledge base supaya hasil lama dapat direproduksi.
+Keputusan awal untuk opsi Tidak Tahu adalah 0. Pada alur konsultasi yang telah direvisi, user memilih gejala yang benar-benar dialami; setiap gejala terpilih diperlakukan sebagai CF_user +1, sementara gejala yang tidak dipilih diabaikan (bukan dianggap tidak terjadi). Jawaban historis tetap menyimpan nilai CF_user saat sesi dibuat agar hasil dapat direproduksi. Skala sembilan opsi yang tersimpan pada versi knowledge base tetap dipertahankan untuk kompatibilitas data lama, tetapi tidak lagi ditampilkan pada wizard konsultasi baru.
 
-Untuk memperjelas konteks pertanyaan, UI menampilkan label kalimat berdasarkan nilai pilihan, sementara label sumber dan nilai CF_user yang tersimpan pada skala versi tidak berubah:
-
-| CF_user | Label yang ditampilkan |
-|---:|---|
-| -1.0 | Saya yakin gejala ini tidak terjadi |
-| -0.8 | Saya hampir yakin gejala ini tidak terjadi |
-| -0.6 | Kemungkinan besar gejala ini tidak terjadi |
-| -0.4 | Mungkin gejala ini tidak terjadi |
-| 0.0 | Saya belum tahu / tidak yakin |
-| +0.4 | Mungkin gejala ini terjadi |
-| +0.6 | Kemungkinan besar gejala ini terjadi |
-| +0.8 | Saya hampir yakin gejala ini terjadi |
-| +1.0 | Saya yakin gejala ini terjadi |
-
-Label yang terlihat saat pengiriman disimpan dalam `label_snapshot` agar hasil historis mencerminkan kalimat yang dibaca user. CF_user tetap berasal dari opsi versi yang dipilih, bukan dari label teks atau nilai kiriman browser.
+Pada wizard baru, gejala terpilih disimpan dengan label snapshot “Gejala dialami” dan CF_user ditetapkan di server menjadi +1. Riwayat lama tetap menggunakan label dan nilai skala yang tersimpan pada saat konsultasi.
 
 ## Data aturan
 
@@ -67,16 +53,25 @@ Setiap langkah harus mengembalikan old, new, kondisi, rumus, nilai sesudah dan u
 
 1. Buat sesi dan tetapkan ID versi basis pengetahuan published saat itu.
 2. Tampilkan pertanyaan dari gejala yang memiliki aturan aktif dalam versi tersebut.
-3. Terima label jawaban; server mengubah label menjadi CF_user dengan skala versi itu. Jawaban Tidak Tahu menjadi 0.
+3. Terima daftar ID gejala terpilih; server memvalidasi semua ID terhadap gejala aktif pada versi sesi dan menetapkan CF_user +1 untuk tiap pilihan. Gejala yang tidak dipilih diabaikan.
 4. Pada submit, server memvalidasi ulang kepemilikan sesi, versi, gejala dan opsi jawaban; abaikan atau tolak kode yang tidak termasuk versi aktif/sesi.
-5. Untuk tiap jawaban nonzero (dan jawaban unknown yang sengaja direkam), ambil aturan terpercaya yang cocok. Untuk CF_user=0, bukti bernilai nol dan tidak memengaruhi skor; simpan jawaban untuk transparansi tetapi boleh dikeluarkan dari langkah gabungan.
+5. Untuk setiap gejala terpilih, ambil aturan terpercaya yang cocok. Gejala yang tidak dipilih tidak disimpan dan tidak memberi bukti negatif.
 6. Hitung CF_evidence dan gabungkan kontribusi per hipotesis sesuai aturan di atas.
 7. Urutkan hipotesis dengan skor akhir > 0 dari tertinggi. Jangan gunakan threshold buatan. Nilai nol/negatif tidak ditampilkan sebagai indikasi positif; boleh disertakan dalam detail penalaran bila membantu.
 8. Bila tidak ada bukti terpakai atau tidak ada hasil positif, nyatakan informasi belum cukup. Bila konflik sempurna, nyatakan hasil konflik untuk hipotesis terkait dan jangan menyamarkannya sebagai angka.
 9. Persistensikan jawaban, versi, hasil, evidence dan saran snapshot secara atomik.
-10. Tampilkan nilai keyakinan, gejala pendukung/penyangkal, CF_user, CF_pakar, CF_evidence, langkah gabungan, batasan, dan saran yang lolos review keselamatan.
+10. Kepada user, tampilkan kemungkinan kerusakan dengan skor presentasi 0–100 untuk perbandingan, gejala terpilih, penjelasan sederhana dan saran aman. Tegaskan skor bukan persentase peluang atau jaminan. Jangan tampilkan nilai CF mentah, aturan, evidence, sumber, atau langkah hitung pada halaman user; detail teknis tetap di backend/admin.
 
 ## Sumber data dan keselamatan
+
+### Forward Chaining dan fakta turunan
+
+Peta relasi aktual untuk kedua penelitian tersedia pada [REASONING-TREE.md](REASONING-TREE.md). Diagram CF dan pohon tanya-jawab Ma’mun sengaja dipisah karena basis fakta dan mekanismenya berbeda.
+
+- Gejala yang dipilih user menjadi fakta awal; aturan aktif dijalankan otomatis tanpa pemeriksaan tambahan. Sistem merekam dugaan kerusakan turunan, aturan pemicu, CF pakar, dan provenance dalam trace.
+- Relasi yang tersedia saat ini menghubungkan satu gejala langsung ke satu dugaan kerusakan. Sumber belum menyediakan fakta perantara atau aturan IF majemuk untuk membentuk rantai seperti contoh ilustratif; jangan membuatnya tanpa sumber tervalidasi.
+- Nilai CF tetap dihitung dengan rumus CF; untuk tampilan user, hasil positif dinormalisasi sebagai skor kekuatan indikasi 0–100. Skor hanya untuk membandingkan indikasi dan bukan peluang statistik. Trace inferensi menjelaskan aturan yang aktif di backend dan tidak mengubah rumus atau menggandakan evidence.
+- Jangan tampilkan saran teknis berisiko sebelum ditinjau keselamatannya oleh teknisi kompeten. Hindari instruksi membuka PSU, melakukan jumper, atau menyentuh rangkaian hidup.
 
 - Semua 53 pasangan data sumber telah diperiksa; gunakan workbook audit sebagai sumber kerja, tetapi pertahankan PDF/metadata dan provenance pada aplikasi.
 - Jangan aktifkan K05 atau campur aturan Forward Chaining Ma’mun ke dataset CF hardware.

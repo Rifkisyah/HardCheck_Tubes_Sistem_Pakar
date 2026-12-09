@@ -14,13 +14,14 @@ flowchart LR
   AUTH --> APP[Application Controllers / Actions]
   APP --> DOMAIN[Domain Services]
   DOMAIN --> CALC[Pure CF Calculator]
+  DOMAIN --> FC[Forward Chaining Fact Engine]
   DOMAIN --> KB[Knowledge Base Validator / Publisher]
   APP --> ORM[Eloquent Models]
   ORM --> DB[(MySQL)]
   APP --> AUDIT[Audit Log]
 ```
 
-Konsultasi: request tervalidasi → sesi dan versi aktif → jawaban dan rule snapshot terpercaya → kalkulator murni → simpan hasil dan jejak dalam transaksi → presenter hasil. Publish knowledge base tidak boleh mengubah versi yang sedang dipakai sesi historis.
+Konsultasi: request tervalidasi → sesi dan versi aktif → gejala yang dipilih → aturan sumber gejala-ke-dugaan kerusakan ditelusuri otomatis → kalkulasi CF server-side → simpan trace snapshot dan tampilkan hasil. Tidak ada input fakta atau pemeriksaan lanjutan terpisah. Publish knowledge base tidak boleh mengubah versi yang sedang dipakai sesi historis.
 
 ## Lapisan aplikasi
 
@@ -40,6 +41,7 @@ Konsultasi: request tervalidasi → sesi dan versi aktif → jawaban dan rule sn
 
 - `DiagnosisService`: membuat sesi, menetapkan versi aktif, validasi jawaban, mengorkestrasi perhitungan dan persistensi.
 - `CertaintyFactorCalculator`: menerima bukti tervalidasi; mengembalikan langkah kontribusi, kombinasi dan status konflik.
+- `ForwardChainingEngine`: menurunkan dugaan kerusakan dari gejala terpilih memakai aturan aktif dan menyimpan fakta awal, hasil turunan, serta provenance. Sumber saat ini hanya mendukung relasi langsung gejala → dugaan kerusakan; fakta perantara atau premis gabungan tidak boleh direka.
 - `KnowledgeSourceValidator`: memeriksa provenance, MB/MD, kode, duplikasi, relasi, cakupan, dan keselamatan.
 - `KnowledgeBasePublisher`: menerbitkan draft secara atomik, menutup status versi sebelumnya tanpa menghapusnya, mencatat audit.
 - `Policies`: mengunci resource admin dan memastikan user hanya mengakses record miliknya.
@@ -47,7 +49,7 @@ Konsultasi: request tervalidasi → sesi dan versi aktif → jawaban dan rule sn
 
 ## Batas kepercayaan
 
-Browser tidak dipercaya untuk role, CF_user numerik, CF_pakar, MB/MD, versi aktif, hasil, atau ID pemilik. Server menetapkan identitas, pilihan skala, knowledge version dan rumus. Draft admin tidak dipakai kalkulator publik. Hanya versi published yang lolos validasi digunakan untuk konsultasi baru.
+Browser tidak dipercaya untuk role, CF_user numerik, CF_pakar, MB/MD, versi aktif, hasil, atau ID pemilik. Server menetapkan identitas, CF_user +1 untuk setiap gejala terpilih, knowledge version dan rumus. Fakta awal inferensi berasal dari gejala yang sama; dugaan turunan ditentukan otomatis oleh aturan aktif. Draft admin tidak dipakai kalkulator publik. Hanya versi published yang lolos validasi digunakan untuk konsultasi baru.
 
 ## Transaksi dan konsistensi
 

@@ -39,40 +39,40 @@
         </form>
 
         <div class="grid gap-4 md:grid-cols-2">
-            @foreach ($components as $component)
+            @foreach ($components as $hardwareComponent)
                 <article class="glass-card-dense flex items-center justify-between gap-4 p-5">
                     <div class="min-w-0">
-                        <p class="font-display font-extrabold text-[#1E293B]">{{ $component->code }} · {{ $component->name }}</p>
+                        <p class="font-display font-extrabold text-[#1E293B]">{{ $hardwareComponent->code }} · {{ $hardwareComponent->name }}</p>
                         <div class="mt-2 flex flex-wrap items-center gap-2">
-                            <x-clay.badge :variant="$component->is_active ? 'success' : 'neutral'">{{ $component->is_active ? 'Aktif' : 'Nonaktif' }}</x-clay.badge>
-                            <span class="text-xs font-medium text-[#475569]">{{ $component->damage_hypotheses_count }} hipotesis</span>
+                            <x-clay.badge :variant="$hardwareComponent->is_active ? 'success' : 'neutral'">{{ $hardwareComponent->is_active ? 'Aktif' : 'Nonaktif' }}</x-clay.badge>
+                            <span class="text-xs font-medium text-[#475569]">{{ $hardwareComponent->damage_hypotheses_count }} hipotesis</span>
                         </div>
                     </div>
-                    <button class="clay-btn clay-btn-secondary h-11 shrink-0 px-4 text-xs" type="button" data-modal-open="edit-component-{{ $component->id }}">
+                    <button class="clay-btn clay-btn-secondary h-11 shrink-0 px-4 text-xs" type="button" data-modal-open="edit-component-{{ $hardwareComponent->id }}">
                         <x-clay.icon name="edit" class="size-3.5" />
                         <span>Edit</span>
                     </button>
                 </article>
 
-                <x-clay.modal id="edit-component-{{ $component->id }}" title="Edit komponen {{ $component->code }}" subtitle="Perbarui kode, nama, deskripsi, atau status aktif komponen.">
-                    <form class="grid gap-5 sm:grid-cols-2" method="POST" action="{{ route('admin.catalog.components.update', $component) }}">
+                <x-clay.modal id="edit-component-{{ $hardwareComponent->id }}" title="Edit komponen {{ $hardwareComponent->code }}" subtitle="Perbarui kode, nama, deskripsi, atau status aktif komponen.">
+                    <form class="grid gap-5 sm:grid-cols-2" method="POST" action="{{ route('admin.catalog.components.update', $hardwareComponent) }}">
                         @csrf @method('PUT')
                         <div>
-                            <label class="clay-label" for="comp-{{ $component->id }}-code">Kode</label>
-                            <input class="clay-input" id="comp-{{ $component->id }}-code" name="code" value="{{ $component->code }}" required>
+                            <label class="clay-label" for="comp-{{ $hardwareComponent->id }}-code">Kode</label>
+                            <input class="clay-input" id="comp-{{ $hardwareComponent->id }}-code" name="code" value="{{ $hardwareComponent->code }}" required>
                         </div>
                         <div>
-                            <label class="clay-label" for="comp-{{ $component->id }}-name">Nama</label>
-                            <input class="clay-input" id="comp-{{ $component->id }}-name" name="name" value="{{ $component->name }}" required>
+                            <label class="clay-label" for="comp-{{ $hardwareComponent->id }}-name">Nama</label>
+                            <input class="clay-input" id="comp-{{ $hardwareComponent->id }}-name" name="name" value="{{ $hardwareComponent->name }}" required>
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="clay-label" for="comp-{{ $component->id }}-desc">Deskripsi</label>
-                            <textarea class="clay-input min-h-24" id="comp-{{ $component->id }}-desc" name="description">{{ $component->description }}</textarea>
+                            <label class="clay-label" for="comp-{{ $hardwareComponent->id }}-desc">Deskripsi</label>
+                            <textarea class="clay-input min-h-24" id="comp-{{ $hardwareComponent->id }}-desc" name="description">{{ $hardwareComponent->description }}</textarea>
                         </div>
                         <div class="sm:col-span-2">
                             <label class="clay-check-pill">
                                 <input type="hidden" name="is_active" value="0">
-                                <input class="size-4 rounded border-0 bg-[#E5EEF5] text-[#0284C7] shadow-clayPressed" type="checkbox" name="is_active" value="1" @checked($component->is_active)>
+                                <input class="size-4 rounded border-0 bg-[#E5EEF5] text-[#0284C7] shadow-clayPressed" type="checkbox" name="is_active" value="1" @checked($hardwareComponent->is_active)>
                                 <span>Komponen aktif</span>
                             </label>
                         </div>
@@ -104,7 +104,7 @@
                 <label class="clay-label" for="new-dmg-comp">Komponen</label>
                 <select class="clay-input" id="new-dmg-comp" name="hardware_component_id" required>
                     <option value="">Pilih komponen</option>
-                    @foreach ($components->where('is_active', true) as $component)<option value="{{ $component->id }}">{{ $component->code }} · {{ $component->name }}</option>@endforeach
+                    @foreach ($components->where('is_active', true) as $hardwareComponent)<option value="{{ $hardwareComponent->id }}">{{ $hardwareComponent->code }} · {{ $hardwareComponent->name }}</option>@endforeach
                 </select>
             </div>
             <div>
@@ -149,8 +149,8 @@
                         <div>
                             <label class="clay-label" for="dmg-{{ $damage->id }}-comp">Komponen</label>
                             <select class="clay-input" id="dmg-{{ $damage->id }}-comp" name="hardware_component_id" required>
-                                @foreach ($components->where('is_active', true) as $component)
-                                    <option value="{{ $component->id }}" @selected($damage->hardware_component_id === $component->id)>{{ $component->code }} · {{ $component->name }}</option>
+                                @foreach ($components->where('is_active', true) as $hardwareComponent)
+                                    <option value="{{ $hardwareComponent->id }}" @selected($damage->hardware_component_id === $hardwareComponent->id)>{{ $hardwareComponent->code }} · {{ $hardwareComponent->name }}</option>
                                 @endforeach
                             </select>
                         </div>

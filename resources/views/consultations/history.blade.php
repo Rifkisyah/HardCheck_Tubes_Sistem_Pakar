@@ -5,9 +5,9 @@
 @section('content')
 @php
     $outcomeLabels = [
-        'completed' => 'Indikasi tersedia',
+        'completed' => 'Hasil tersedia',
         'insufficient_information' => 'Informasi belum cukup',
-        'conflict' => 'Bukti bertentangan',
+        'conflict' => 'Perlu pemeriksaan langsung',
     ];
 @endphp
 <section class="mx-auto max-w-4xl space-y-7">
@@ -44,12 +44,11 @@
             <article class="glass-card glass-card-interactive flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0">
                     <p class="font-display text-lg font-extrabold text-[#1E293B]">{{ $session->started_at->format('d M Y, H:i') }}</p>
-                    <p class="mt-1 text-sm text-[#475569]">Versi basis pengetahuan {{ $session->version->version }}</p>
                     <div class="mt-3 flex flex-wrap items-center gap-2.5">
                         <x-clay.badge :variant="$isCompleted ? 'success' : 'warning'">{{ $outcomeLabel }}</x-clay.badge>
-                        <span class="text-xs font-medium text-[#475569]">{{ $session->answers_count }} jawaban tersimpan</span>
+                        <span class="text-xs font-medium text-[#475569]">{{ $session->answers_count }} gejala dipilih</span>
                         @if ($isCompleted)
-                            <span class="text-xs font-medium text-[#475569]">{{ $session->positive_results_count }} indikasi positif</span>
+                            <span class="text-xs font-medium text-[#475569]">{{ $session->positive_results_count }} kemungkinan masalah</span>
                         @endif
                     </div>
                 </div>

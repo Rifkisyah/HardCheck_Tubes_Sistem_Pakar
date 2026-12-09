@@ -17,8 +17,8 @@ MySQL menjadi target awal berdasarkan konfigurasi repository, dengan kesiapan ko
 | `knowledge_base_versions` | version, status (`draft/published/retired`), created_by, published_by, published_at, notes | version unique; maksimal satu active published melalui service/transaksi |
 | `knowledge_rules` | version_id, damage_hypothesis_id, symptom_id, mb, md, cf_expert, source_id, source_locator | unique(version, damage, symptom); indeks pencarian aktif bernama `knowledge_rules_version_symptom_active_index` (nama eksplisit agar di bawah batas 64 karakter MySQL); MB/MD [0,1]; CF_expert konsisten = MB−MD |
 | `answer_scale_options` | version_id, label, cf_user, sort_order, is_unknown | unique(version, label), unique(version, sort_order); unknown bernilai 0 |
-| `diagnosis_sessions` | user_id, version_id, status, started_at, submitted_at, outcome_status | index(user, started_at); status dibatasi |
-| `diagnosis_answers` | session_id, symptom_id, label_snapshot, cf_user, question_snapshot | unique(session, symptom); simpan hanya jawaban terpilih, unknown tetap tersimpan bernilai 0 |
+| `diagnosis_sessions` | user_id, version_id, status, started_at, submitted_at, outcome_status, `forward_chaining_trace` JSON | index(user, started_at); status dibatasi; snapshot fakta/aturan FC terpisah dari evidence CF |
+| `diagnosis_answers` | session_id, symptom_id, label_snapshot, cf_user, question_snapshot | unique(session, symptom); hanya gejala yang dicentang user disimpan; saat ini `cf_user=+1` |
 | `diagnosis_results` | session_id, damage_hypothesis_id, damage_snapshot, cf_final, rank, result_status | unique(session, damage); indeks(session, rank) |
 | `diagnosis_evidence` | result_id, symptom_id, symptom_snapshot, cf_user, mb, md, cf_expert, cf_evidence, order, combined_before/after, `step_status` (`LONGTEXT`), source_snapshot | indeks(result, order); menyimpan trace rumus/kondisi tanpa batas pendek 24 karakter agar setiap langkah dapat direkonstruksi |
 | `diagnosis_result_solutions` | result_id, solution_id nullable, title_snapshot, instructions_snapshot, safety_snapshot | menyimpan saran yang ditampilkan saat hasil dibuat |
@@ -32,6 +32,8 @@ MySQL menjadi target awal berdasarkan konfigurasi repository, dengan kesiapan ko
 - `knowledge_sources 1—N knowledge_rules/solutions`; sumber wajib ada untuk aturan yang dipublikasikan.
 - `users 1—N diagnosis_sessions`; satu sesi memakai tepat satu versi.
 - `diagnosis_sessions 1—N diagnosis_answers`, `1—N diagnosis_results`; hasil `1—N diagnosis_evidence` dan `1—N diagnosis_result_solutions`.
+- Trace FC disimpan pada `diagnosis_sessions.forward_chaining_trace` sebagai JSON snapshot: gejala fakta awal, dugaan kerusakan turunan, kode/urutan aturan dan provenance. Tidak ada jawaban konfirmasi terpisah; jangan menumpangkan fakta turunan ke `diagnosis_answers` atau mengubah skor CF.
+- Kolom `forward_chaining_trace` ditambahkan untuk database berjalan oleh migrasi `2026_12_09_090000_add_forward_chaining_trace_to_diagnosis_sessions`.
 - Jangan hard-delete versi, rule atau master yang direferensikan hasil. Gunakan status nonaktif dan snapshot.
 - Pastikan `cf_expert = mb - md` di validasi domain; constraint database juga membatasi rentang MB/MD. Periksa dukungan check constraint engine MySQL target saat implementasi.
 - User FK pada session harus tervalidasi lewat policy; record hasil/evidence hanya diakses melalui session pemilik.

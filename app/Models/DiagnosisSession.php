@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'knowledge_base_version_id', 'status', 'outcome_status', 'started_at', 'submitted_at'])]
+#[Fillable(['user_id', 'knowledge_base_version_id', 'status', 'outcome_status', 'forward_chaining_trace', 'started_at', 'submitted_at'])]
 class DiagnosisSession extends Model
 {
     protected function casts(): array
@@ -15,6 +15,7 @@ class DiagnosisSession extends Model
         return [
             'started_at' => 'datetime',
             'submitted_at' => 'datetime',
+            'forward_chaining_trace' => 'array',
         ];
     }
 

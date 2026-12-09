@@ -1,138 +1,81 @@
-const form = document.querySelector('[data-consultation-wizard]');
+const selectionForm = document.querySelector('[data-symptom-selection]');
 
-if (form) {
-    const questions = Array.from(form.querySelectorAll('[data-question-step]'));
-    const reviewPanel = form.querySelector('[data-review-panel]');
-    const reviewTitle = form.querySelector('#consultation-review-title');
-    const reviewCount = form.querySelector('[data-review-count]');
-    const reviewList = form.querySelector('[data-review-list]');
-    const progressPanel = form.querySelector('[data-wizard-progress]');
-    const stepLabel = form.querySelector('[data-step-label]');
-    const progressCount = form.querySelector('[data-progress-count]');
-    const progressBar = form.querySelector('[data-progress-bar]');
-    const navigation = form.querySelector('[data-wizard-navigation]');
-    const previousButton = form.querySelector('[data-previous-step]');
-    const nextButton = form.querySelector('[data-next-step]');
-    const submitButton = form.querySelector('[data-submit-consultation]');
-    const reviewedCheckbox = form.querySelector('[name="reviewed"]');
+if (selectionForm) {
+    const symptomOptions = Array.from(selectionForm.querySelectorAll('[data-symptom-option]'));
+    const selectedCount = selectionForm.querySelector('[data-selected-count]');
+    const selectedList = selectionForm.querySelector('[data-selected-list]');
+    const summary = selectionForm.querySelector('[data-selection-summary]');
+    const reviewedCheckbox = selectionForm.querySelector('[name="reviewed"]');
+    const submitButton = selectionForm.querySelector('[data-submit-consultation]');
+    const symptomSearch = selectionForm.querySelector('[data-symptom-search]');
+    const symptomMatchCount = selectionForm.querySelector('[data-symptom-match-count]');
+    const symptomNoMatch = selectionForm.querySelector('[data-symptom-no-match]');
 
-    if (questions.length > 0 && reviewPanel && navigation && submitButton && reviewedCheckbox) {
-        let currentStep = 0;
-        let showingReview = false;
+    const normalizeSearchText = (value) => value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase('id');
 
-        const getSelectedAnswer = (question) => {
-            const checkedRadio = question.querySelector('[data-answer-option]:checked');
-            if (checkedRadio) {
-                return {
-                    value: checkedRadio.value,
-                    label: checkedRadio.dataset.optionLabel?.trim() ?? '',
-                };
-            }
+    const filterSymptoms = () => {
+        const searchText = normalizeSearchText(symptomSearch.value.trim());
+        let visibleCount = 0;
 
-            const select = question.querySelector('[data-answer-select]');
-            if (select) {
-                return {
-                    value: select.value,
-                    label: select.selectedOptions[0]?.textContent.trim() ?? '',
-                };
-            }
+        symptomOptions.forEach((option) => {
+            const label = option.closest('[data-symptom-option-label]');
+            const searchableText = normalizeSearchText([
+                option.dataset.symptomQuestion,
+                option.dataset.symptomExplanation,
+            ].join(' '));
+            const matches = searchText === '' || searchableText.includes(searchText);
 
-            return { value: '', label: '' };
-        };
-
-        const updateReview = () => {
-            let answered = 0;
-            reviewList.replaceChildren();
-
-            questions.forEach((question, index) => {
-                const questionTitle = question.querySelector('[data-question-text]');
-                const selected = getSelectedAnswer(question);
-                const hasAnswer = Boolean(selected.value);
-                const row = document.createElement('div');
-                const term = document.createElement('dt');
-                const detail = document.createElement('dd');
-
-                row.className = 'clay-recessed-panel p-4';
-                term.className = 'font-display font-bold text-[#1E293B]';
-                detail.className = 'mt-1 text-sm font-medium text-[#475569]';
-                term.textContent = `Gejala ${index + 1}: ${questionTitle?.textContent.trim() ?? ''}`;
-                detail.textContent = hasAnswer
-                    ? selected.label || 'Jawaban dipilih'
-                    : 'Dilewati — tidak dihitung sebagai bukti';
-
-                if (hasAnswer) answered += 1;
-
-                row.append(term, detail);
-                reviewList.append(row);
-            });
-
-            const skipped = questions.length - answered;
-            reviewCount.textContent = `${answered} dijawab, ${skipped} dilewati. Jawaban “Saya belum tahu / tidak yakin” tetap netral (CF 0).`;
-        };
-
-        const showStep = (step, moveFocus = false) => {
-            showingReview = step >= questions.length;
-            currentStep = Math.min(step, questions.length - 1);
-
-            questions.forEach((question, index) => {
-                question.hidden = showingReview || index !== currentStep;
-            });
-
-            reviewPanel.hidden = !showingReview;
-            navigation.hidden = false;
-            progressPanel.hidden = false;
-            submitButton.hidden = !showingReview;
-            nextButton.hidden = showingReview;
-            reviewedCheckbox.required = showingReview;
-            previousButton.disabled = !showingReview && currentStep === 0;
-
-            if (showingReview) {
-                updateReview();
-                stepLabel.textContent = 'Tinjau jawaban sebelum dikirim';
-                progressCount.textContent = 'Review';
-            } else {
-                stepLabel.textContent = `Gejala ${currentStep + 1} dari ${questions.length}`;
-                progressCount.textContent = `${currentStep + 1}/${questions.length}`;
-            }
-
-            progressBar.max = questions.length + 1;
-            progressBar.value = showingReview ? questions.length + 1 : currentStep + 1;
-
-            if (moveFocus) {
-                if (showingReview) {
-                    reviewTitle?.focus();
-                } else {
-                    const target =
-                        questions[currentStep].querySelector('[data-answer-option]:checked') ??
-                        questions[currentStep].querySelector('[data-answer-option]') ??
-                        questions[currentStep].querySelector('[data-answer-select]');
-                    target?.focus();
-                }
-            }
-        };
-
-        nextButton.addEventListener('click', () => showStep(currentStep + 1, true));
-        previousButton.addEventListener('click', () => {
-            showStep(showingReview ? questions.length - 1 : currentStep - 1, true);
+            label.hidden = !matches;
+            visibleCount += matches ? 1 : 0;
         });
 
-        questions.forEach((question) => {
-            question.addEventListener('change', (event) => {
-                if (event.target.matches('[data-answer-option], [data-answer-select]')) {
-                    reviewedCheckbox.checked = false;
-                }
-            });
-        });
+        symptomMatchCount.textContent = `${visibleCount} gejala ditemukan`;
+        symptomNoMatch.classList.toggle('hidden', visibleCount > 0);
+    };
 
-        form.addEventListener('submit', () => {
-            if (showingReview) {
-                submitButton.disabled = true;
-                submitButton.textContent = 'Menghitung indikasi...';
-            }
-        });
+    const updateSelectedSymptoms = () => {
+        const selected = symptomOptions.filter((option) => option.checked);
+        selectedCount.textContent = String(selected.length);
+        summary.textContent = selected.length === 1
+            ? '1 gejala dipilih. Gejala terpilih akan dihitung sebagai bukti positif.'
+            : `${selected.length} gejala dipilih. Gejala terpilih akan dihitung sebagai bukti positif.`;
+        selectedList.replaceChildren();
 
-        showStep(0);
-    }
+        if (selected.length === 0) {
+            const emptyState = document.createElement('li');
+            emptyState.className = 'clay-recessed-panel p-4 text-sm text-[#475569]';
+            emptyState.textContent = 'Belum ada gejala yang dipilih.';
+            selectedList.append(emptyState);
+            return;
+        }
+
+        selected.forEach((option) => {
+            const item = document.createElement('li');
+            item.className = 'clay-recessed-panel p-4 text-sm font-medium text-[#1E293B]';
+            item.textContent = option.dataset.symptomQuestion;
+            selectedList.append(item);
+        });
+    };
+
+    symptomOptions.forEach((option) => {
+        option.addEventListener('change', () => {
+            reviewedCheckbox.checked = false;
+            updateSelectedSymptoms();
+        });
+    });
+
+    symptomSearch.addEventListener('input', filterSymptoms);
+
+    selectionForm.addEventListener('submit', () => {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Menghitung indikasi...';
+    });
+
+    updateSelectedSymptoms();
+    filterSymptoms();
 }
 
 /* Clay Modal Popups (<dialog>) */
