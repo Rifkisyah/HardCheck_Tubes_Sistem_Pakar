@@ -14,6 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(CfKnowledgeSeeder::class);
+        $this->call([
+            CfKnowledgeSeeder::class,
+            RecommendedBeepInferenceRuleSeeder::class,
+            SourceSolutionsSeeder::class,
+        ]);
     }
 }

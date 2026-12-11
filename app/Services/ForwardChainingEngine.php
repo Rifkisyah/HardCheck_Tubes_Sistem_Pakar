@@ -4,76 +4,118 @@ namespace App\Services;
 
 final class ForwardChainingEngine
 {
+    public function __construct(private readonly CertaintyFactorCalculator $calculator) {}
+
     /**
-     * @param list<array{code: string, label: string}> $selectedSymptoms
-     * @param list<array{symptom_code: string, symptom_label: string, damage_code: string, damage_label: string, cf_expert: float}> $rules
-     * @param list<array{code: string, label: string, cf_final: float, status: string}> $conclusions
-     * @return array<string, mixed>
+     * @param list<array{id: int, code: string, label: string, cf_user: float}> $initialFacts
+     * @param list<array{
+     *     id: int,
+     *     condition_symptom_ids: list<int>,
+     *     condition_operator: 'and'|'or',
+     *     conclusion_symptom_id: int,
+     *     conclusion_code: string,
+     *     conclusion_label: string,
+     *     cf_expert: float
+     * }> $rules
+     * @return array{
+     *     format: string,
+     *     status: string,
+     *     initial_facts: list<array{id: int, code: string, label: string, cf_user: float}>,
+     *     new_facts: list<array{id: int, code: string, label: string, cf_user: float}>,
+     *     process_steps: list<array{from: string, to: string}>
+     * }
      */
-    public function derive(array $selectedSymptoms, array $rules, array $conclusions): array
+    public function derive(array $initialFacts, array $rules): array
     {
-        $facts = [];
+        $factsBySymptomId = [];
 
-        foreach ($selectedSymptoms as $symptom) {
-            $facts[] = [
-                'code' => $symptom['code'],
-                'label' => $symptom['label'],
-                'kind' => 'initial',
-                'origin' => 'Dipilih pengguna',
-            ];
+        foreach ($initialFacts as $fact) {
+            $factsBySymptomId[$fact['id']] = $fact;
         }
 
-        foreach ($conclusions as $conclusion) {
-            $facts[] = [
-                'code' => $conclusion['code'],
-                'label' => $conclusion['label'],
-                'kind' => 'derived',
-                'origin' => 'Dihasilkan dari gejala terpilih melalui hubungan gejala dan kerusakan',
-                'cf_final' => $conclusion['cf_final'],
-                'status' => $conclusion['status'],
-            ];
-        }
+        $initialSymptomIds = array_fill_keys(array_keys($factsBySymptomId), true);
+        $derivedFactsBySymptomId = [];
+        $contributionByRuleId = [];
+        $contributionsByConclusionId = [];
+        $processStepsByRuleId = [];
+        $maximumPasses = max(1, count($rules) + 1);
 
-        $positiveConclusionCodes = collect($conclusions)
-            ->filter(fn (array $conclusion): bool => $conclusion['status'] === 'combined' && $conclusion['cf_final'] > 0.0)
-            ->pluck('code')
-            ->all();
-        $processSteps = [];
-        $trace = [];
+        for ($pass = 0; $pass < $maximumPasses; $pass++) {
+            $factUpdated = false;
 
-        foreach ($rules as $index => $rule) {
-            $trace[] = [
-                'rule' => 'FC-'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
-                'fact_code' => $rule['symptom_code'],
-                'fact_label' => $rule['symptom_label'],
-                'conclusion' => $rule['damage_code'],
-                'damage_label' => $rule['damage_label'],
-                'cf_expert' => $rule['cf_expert'],
-            ];
+            foreach ($rules as $rule) {
+                if (isset($initialSymptomIds[$rule['conclusion_symptom_id']])) {
+                    continue;
+                }
 
-            if (in_array($rule['damage_code'], $positiveConclusionCodes, true)) {
-                $processSteps[] = [
-                    'from' => $rule['symptom_label'],
-                    'to' => $rule['damage_label'],
+                $premiseFacts = [];
+                $allPremisesAvailable = true;
+
+                foreach ($rule['condition_symptom_ids'] as $conditionSymptomId) {
+                    if (! isset($factsBySymptomId[$conditionSymptomId])) {
+                        $allPremisesAvailable = false;
+
+                        continue;
+                    }
+
+                    $premiseFacts[] = $factsBySymptomId[$conditionSymptomId];
+                }
+
+                if ($premiseFacts === [] || ($rule['condition_operator'] === 'and' && ! $allPremisesAvailable)) {
+                    continue;
+                }
+
+                $premiseCf = $rule['condition_operator'] === 'or'
+                    ? max(array_column($premiseFacts, 'cf_user'))
+                    : min(array_column($premiseFacts, 'cf_user'));
+                $ruleContribution = $this->calculator->calculateEvidence($premiseCf, $rule['cf_expert']);
+                $previousRuleContribution = $contributionByRuleId[$rule['id']] ?? 0.0;
+
+                if ($ruleContribution <= $previousRuleContribution) {
+                    continue;
+                }
+
+                $contributionByRuleId[$rule['id']] = $ruleContribution;
+                $contributionsByConclusionId[$rule['conclusion_symptom_id']][$rule['id']] = $ruleContribution;
+                $combined = $this->calculator->combine(
+                    array_values($contributionsByConclusionId[$rule['conclusion_symptom_id']]),
+                );
+                $derivedCf = (float) ($combined['cf'] ?? 0.0);
+                $currentCf = $factsBySymptomId[$rule['conclusion_symptom_id']]['cf_user'] ?? 0.0;
+
+                if ($derivedCf <= $currentCf) {
+                    continue;
+                }
+
+                $derivedFact = [
+                    'id' => $rule['conclusion_symptom_id'],
+                    'code' => $rule['conclusion_code'],
+                    'label' => $rule['conclusion_label'],
+                    'cf_user' => $derivedCf,
                 ];
+                $factsBySymptomId[$rule['conclusion_symptom_id']] = $derivedFact;
+                $derivedFactsBySymptomId[$rule['conclusion_symptom_id']] = $derivedFact;
+                $processStepsByRuleId[$rule['id']] = [
+                    'from' => implode(
+                        $rule['condition_operator'] === 'or' ? ' atau ' : ' dan ',
+                        array_column($premiseFacts, 'label'),
+                    ),
+                    'to' => $rule['conclusion_label'],
+                ];
+                $factUpdated = true;
+            }
+
+            if (! $factUpdated) {
+                break;
             }
         }
 
         return [
-            'format' => 'symptom_rule_trace_v2',
-            'status' => $positiveConclusionCodes === [] ? 'insufficient_information' : 'completed',
-            'facts' => $facts,
-            'new_facts' => collect($conclusions)
-                ->filter(fn (array $conclusion): bool => $conclusion['status'] === 'combined' && $conclusion['cf_final'] > 0.0)
-                ->map(fn (array $conclusion): array => [
-                    'code' => $conclusion['code'],
-                    'label' => $conclusion['label'],
-                ])
-                ->values()
-                ->all(),
-            'process_steps' => $processSteps,
-            'trace' => $trace,
-            'inference_scope' => 'Hubungan gejala dan kerusakan dikelola pada data aplikasi.',
+            'format' => 'forward_chaining_trace_v3',
+            'status' => $derivedFactsBySymptomId === [] ? 'no_new_facts' : 'completed',
+            'initial_facts' => array_values($initialFacts),
+            'new_facts' => array_values($derivedFactsBySymptomId),
+            'process_steps' => array_values($processStepsByRuleId),
         ];
     }
 }

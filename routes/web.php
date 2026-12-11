@@ -10,6 +10,8 @@ use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DiagnosisHistoryController;
 use App\Http\Controllers\Admin\KnowledgeCatalogController;
+use App\Http\Controllers\Admin\ForwardChainingRuleController;
+use App\Http\Controllers\Admin\SolutionController;
 use App\Http\Controllers\Admin\UserManagementController;
 
 Route::get('/', function () {
@@ -47,12 +49,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/components', [KnowledgeCatalogController::class, 'components'])->name('components.index');
     Route::get('/damages', [KnowledgeCatalogController::class, 'damages'])->name('damages.index');
     Route::get('/symptoms', [KnowledgeCatalogController::class, 'symptoms'])->name('symptoms.index');
+    Route::get('/forward-rules', [ForwardChainingRuleController::class, 'index'])->name('forward-rules.index');
+    Route::post('/forward-rules', [ForwardChainingRuleController::class, 'store'])->name('forward-rules.store');
+    Route::put('/forward-rules/{rule}', [ForwardChainingRuleController::class, 'update'])->name('forward-rules.update');
+    Route::delete('/forward-rules/{rule}', [ForwardChainingRuleController::class, 'destroy'])->name('forward-rules.destroy');
+    Route::get('/solutions', [SolutionController::class, 'index'])->name('solutions.index');
+    Route::post('/solutions', [SolutionController::class, 'store'])->name('solutions.store');
+    Route::put('/solutions/{solution}', [SolutionController::class, 'update'])->name('solutions.update');
+    Route::delete('/solutions/{solution}', [SolutionController::class, 'destroy'])->name('solutions.destroy');
     Route::post('/catalog/components', [KnowledgeCatalogController::class, 'storeComponent'])->name('catalog.components.store');
     Route::put('/catalog/components/{component}', [KnowledgeCatalogController::class, 'updateComponent'])->name('catalog.components.update');
+    Route::delete('/catalog/components/{component}', [KnowledgeCatalogController::class, 'destroyComponent'])->name('catalog.components.destroy');
     Route::post('/catalog/damages', [KnowledgeCatalogController::class, 'storeDamage'])->name('catalog.damages.store');
     Route::put('/catalog/damages/{damage}', [KnowledgeCatalogController::class, 'updateDamage'])->name('catalog.damages.update');
+    Route::delete('/catalog/damages/{damage}', [KnowledgeCatalogController::class, 'destroyDamage'])->name('catalog.damages.destroy');
     Route::post('/catalog/symptoms', [KnowledgeCatalogController::class, 'storeSymptom'])->name('catalog.symptoms.store');
     Route::put('/catalog/symptoms/{symptom}', [KnowledgeCatalogController::class, 'updateSymptom'])->name('catalog.symptoms.update');
+    Route::delete('/catalog/symptoms/{symptom}', [KnowledgeCatalogController::class, 'destroySymptom'])->name('catalog.symptoms.destroy');
     Route::post('/catalog/damages/{damage}/symptoms', [KnowledgeCatalogController::class, 'storeDamageSymptom'])->name('catalog.damages.symptoms.store');
     Route::put('/catalog/damages/{damage}/symptoms/{rule}', [KnowledgeCatalogController::class, 'updateDamageSymptom'])->name('catalog.damages.symptoms.update');
     Route::delete('/catalog/damages/{damage}/symptoms/{rule}', [KnowledgeCatalogController::class, 'destroyDamageSymptom'])->name('catalog.damages.symptoms.destroy');

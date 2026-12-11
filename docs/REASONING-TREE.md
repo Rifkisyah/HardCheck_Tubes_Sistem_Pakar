@@ -142,6 +142,25 @@ flowchart TD
 
 Terminal D01–D14 pada artikel berisi tindakan teknis. Isinya tidak otomatis menjadi saran produk; tindakan tersebut memerlukan tinjauan keselamatan teknisi sebelum ditampilkan kepada user.
 
+### Rekomendasi pemetaan antarpenelitian
+
+- Tabel 3 Kalyzta & Syafrullah menyediakan bobot langsung **gejala → hipotesis kerusakan**; tabel itu tidak menetapkan aturan majemuk yang menyimpulkan gejala baru.
+- Tabel 3 Ma’mun memulai dari fakta/kondisi, lalu meminta pemeriksaan berikutnya atau menghasilkan tindakan/diagnosis. Contohnya G001 memicu pertanyaan G010, sedangkan cabang Ya/Tidak menentukan langkah berikutnya. Itu bukan kesimpulan gejala baru dari gejala yang dipilih user.
+- Rekomendasi satu-satunya untuk penyelarasan istilah adalah Ma’mun G006 “terdengar bunyi beep” ↔ gejala CF G05 “Alarm BIOS berbunyi”. Keduanya menyatakan bunyi beep sebagai gejala, sehingga dapat dikenali sebagai padanan saat meninjau katalog. Ini adalah crosswalk istilah untuk deduplikasi/pencarian, **bukan aturan inferensi** dan tidak boleh menambah fakta atau skor diagnosis.
+- Gejala CF G25 (bunyi beep panjang saat komputer dinyalakan) dan G28 (bunyi beep berulang) lebih spesifik; jangan otomatis menyamakannya dengan G006 yang lebih umum. Gejala spesifik itu dapat tetap dipilih user dan memakai relasi CF yang memang tercantum di sumbernya.
+- Tidak ada aturan gejala→gejala baru yang dapat dijalankan dari dua penelitian tanpa mengarang relasi. Aturan Ma’mun untuk cabang beep mensyaratkan pemeriksaan G002–G005 sebelum D04 (tindakan mengganti RAM) dan bukan menyimpulkan gejala baru. Karena produk tidak meminta jawaban pemeriksaan dan user meminta hanya relasi setara, G002–G005 maupun D04 tidak boleh diperlakukan sebagai fakta gejala otomatis.
+- Kedua penelitian tidak menyatakan aturan gejala→gejala yang dapat langsung dimasukkan. Crosswalk G006↔G05 tetap menjadi catatan kesetaraan istilah. Aturan implementasi yang diminta pemilik proyek dicatat terpisah di bawah dan tidak diklaim sebagai aturan penelitian.
+
+### Aturan implementasi yang diminta pemilik proyek
+
+Aturan `G25 ATAU G28 → G05` disimpan aktif: bunyi beep panjang saat dinyalakan (G25) atau beep berulang (G28) menghasilkan fakta umum bahwa BIOS berbunyi (G05). Satu gejala saja cukup; jika keduanya dipilih, G05 tetap muncul satu kali. Bobot inferensi `1.0` meneruskan nilai keyakinan user tanpa penguatan dari premis alternatif.
+
+Aturan ini adalah generalisasi implementasi yang diminta pemilik proyek, **bukan rule yang dinyatakan dalam penelitian**. G25/G28 memiliki relasi CF ke K02 (Memori), sedangkan G05 memiliki relasi CF ke K07 (Prosesor); akibatnya hasil dapat menunjukkan indikasi Prosesor dari gejala beep yang sama. Pengguna meminta aturan disimpan dan dijalankan dengan perilaku tersebut. Sistem memakai OR dan memilih CF premis tertinggi, sehingga dua variasi beep tidak menggandakan keyakinan G05.
+
+### Tindakan dari workbook
+
+Sheet `Tinjauan Tindakan` pada [dataset-cf-review-2026-12-01.xlsx](../outputs/cf-data-review-2026-12-01/dataset-cf-review.xlsx) berisi tindakan asli K01–K10. K01–K04 dan K07–K10 diimpor sebagai draft `pending`, `review_required`, dan nonaktif bersama catatan review workbook. K05 dikecualikan karena di luar cakupan hardware; K06 tidak diimpor karena workbook secara eksplisit menandai tindakan jumper PSU “JANGAN TAMPILKAN”. Tindakan Ma’mun D01–D14 tidak dipetakan ke kerusakan CF karena sumber tidak menetapkan relasi tersebut secara setara dan sebagian memerlukan akses internal.
+
 ## Sumber
 
 - Juan Kalyzta dan Mohammad Syafrullah (2023), *Sistem Pakar Diagnosa Kerusakan Komputer Dengan Algoritma Certainty Factor Pada Lab ICT Budi Luhur*, SKANIKA 6(1), Tabel 3, hlm. 15–16.

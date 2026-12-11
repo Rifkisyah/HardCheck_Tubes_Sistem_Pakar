@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\DamageHypothesis;
 use App\Models\DiagnosisSession;
 use App\Models\DamageSymptomRule;
+use App\Models\ForwardChainingRule;
+use App\Models\Symptom;
 use App\Models\User;
 use App\Support\AnswerScaleLabel;
 use Illuminate\Support\Facades\DB;
@@ -123,18 +125,13 @@ class DiagnosisService
                 $answerLabelBySymptomId[$symptomId] = $this->answerScaleLabel->display($answerValue);
             }
 
-            $rulesForSelectedSymptoms = DamageSymptomRule::query()
-                ->whereIn('symptom_id', $normalizedSymptomIds->all())
-                ->where('is_active', true)
-                ->with(['symptom', 'damageHypothesis.hardwareComponent'])
-                ->get();
-            $symptoms = $rulesForSelectedSymptoms
-                ->pluck('symptom')
-                ->filter()
-                ->unique('id')
+            $selectedSymptoms = Symptom::query()
+                ->whereIn('id', $normalizedSymptomIds->all())
+                ->orderBy('code')
+                ->get()
                 ->keyBy('id');
 
-            foreach ($symptoms as $symptom) {
+            foreach ($selectedSymptoms as $symptom) {
                 $lockedSession->answers()->create([
                     'symptom_id' => $symptom->id,
                     'label_snapshot' => $answerLabelBySymptomId[$symptom->id],
@@ -143,11 +140,64 @@ class DiagnosisService
                 ]);
             }
 
-            $rules = $rulesForSelectedSymptoms
+            $initialFacts = $selectedSymptoms
+                ->map(fn (Symptom $symptom): array => [
+                    'id' => (int) $symptom->id,
+                    'code' => $symptom->code,
+                    'label' => $this->symptomPresenter->label($symptom->code, $symptom->question),
+                    'cf_user' => (float) $cfUserBySymptomId[$symptom->id],
+                ])
+                ->values()
+                ->all();
+            $activeForwardRules = ForwardChainingRule::query()
                 ->where('is_active', true)
-                ->filter(fn ($rule): bool => $rule->damageHypothesis?->is_active
+                ->with(['conditions.symptom', 'conclusionSymptom'])
+                ->orderBy('id')
+                ->get()
+                ->filter(fn (ForwardChainingRule $rule): bool => $rule->conclusionSymptom?->is_active
+                    && $rule->conditions->isNotEmpty()
+                    && $rule->conditions->every(fn ($condition): bool => $condition->symptom?->is_active))
+                ->map(fn (ForwardChainingRule $rule): array => [
+                    'id' => (int) $rule->id,
+                    'condition_operator' => $rule->condition_operator,
+                    'condition_symptom_ids' => $rule->conditions
+                        ->sortBy(fn ($condition): string => $condition->symptom->code)
+                        ->pluck('symptom_id')
+                        ->map(fn ($symptomId): int => (int) $symptomId)
+                        ->values()
+                        ->all(),
+                    'conclusion_symptom_id' => (int) $rule->conclusion_symptom_id,
+                    'conclusion_code' => $rule->conclusionSymptom->code,
+                    'conclusion_label' => $this->symptomPresenter->label(
+                        $rule->conclusionSymptom->code,
+                        $rule->conclusionSymptom->question,
+                    ),
+                    'cf_expert' => (float) $rule->cf_expert,
+                ])
+                ->values()
+                ->all();
+            $forwardChainingTrace = $this->forwardChainingEngine->derive($initialFacts, $activeForwardRules);
+            $inferredSymptomIds = collect($forwardChainingTrace['new_facts'])
+                ->pluck('id')
+                ->map(fn ($symptomId): int => (int) $symptomId)
+                ->all();
+
+            foreach ($forwardChainingTrace['new_facts'] as $fact) {
+                $cfUserBySymptomId[$fact['id']] = $fact['cf_user'];
+            }
+
+            $allEvidenceSymptomIds = array_values(array_unique([
+                ...$normalizedSymptomIds->all(),
+                ...$inferredSymptomIds,
+            ]));
+            $rules = DamageSymptomRule::query()
+                ->whereIn('symptom_id', $allEvidenceSymptomIds)
+                ->where('is_active', true)
+                ->with(['symptom', 'damageHypothesis.hardwareComponent'])
+                ->get()
+                ->filter(fn (DamageSymptomRule $rule): bool => $rule->damageHypothesis?->is_active
                     && $rule->damageHypothesis?->hardwareComponent?->is_active)
-                ->sortBy(fn ($rule): string => $rule->symptom->code.'|'.$rule->damageHypothesis->code)
+                ->sortBy(fn (DamageSymptomRule $rule): string => $rule->symptom->code.'|'.$rule->damageHypothesis->code)
                 ->values();
 
             $contributionsByDamage = [];
@@ -156,6 +206,7 @@ class DiagnosisService
                 $contributionsByDamage[$rule->damage_hypothesis_id][] = [
                     'rule' => $rule,
                     'cf_user' => $cfUserBySymptomId[$rule->symptom_id],
+                    'is_inferred' => in_array((int) $rule->symptom_id, $inferredSymptomIds, true),
                     'cf_evidence' => $this->calculator->calculateEvidence(
                         $cfUserBySymptomId[$rule->symptom_id],
                         (float) $rule->cf_expert,
@@ -195,38 +246,6 @@ class DiagnosisService
             }
             unset($computedResult);
 
-            $selectedSymptomFacts = $symptoms
-                ->map(fn ($symptom): array => [
-                    'code' => $symptom->code,
-                    'label' => $this->symptomPresenter->label($symptom->code, $symptom->question),
-                ])
-                ->values()
-                ->all();
-            $forwardChainingRules = $rules
-                ->map(fn ($rule): array => [
-                    'symptom_code' => $rule->symptom->code,
-                    'symptom_label' => $this->symptomPresenter->label($rule->symptom->code, $rule->symptom->question),
-                    'damage_code' => $rule->damageHypothesis->code,
-                    'damage_label' => $rule->damageHypothesis->name,
-                    'cf_expert' => (float) $rule->cf_expert,
-                ])
-                ->values()
-                ->all();
-            $derivedDamageFacts = collect($computedResults)
-                ->map(fn (array $computedResult): array => [
-                    'code' => $computedResult['damage']->code,
-                    'label' => $computedResult['damage']->name,
-                    'cf_final' => (float) ($computedResult['calculation']['cf'] ?? 0.0),
-                    'status' => $computedResult['calculation']['status'],
-                ])
-                ->values()
-                ->all();
-            $forwardChainingTrace = $this->forwardChainingEngine->derive(
-                $selectedSymptomFacts,
-                $forwardChainingRules,
-                $derivedDamageFacts,
-            );
-
             $hasPositiveResult = false;
             $hasConflict = false;
 
@@ -260,6 +279,7 @@ class DiagnosisService
                         'md' => max(-$expertCf, 0.0),
                         'cf_expert' => $rule->cf_expert,
                         'cf_evidence' => $step['contribution'],
+                        'is_inferred' => $contribution['is_inferred'],
                         'step_order' => $step['order'],
                         'combined_before' => $step['previous'],
                         'combined_after' => $step['combined'],

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Status di tabel ini disinkronkan pada 2026-12-10 dan harus diperbarui bersama `PROGRESS.md` jika berubah. Arti status: `NOT STARTED` belum dikerjakan; `IN PROGRESS` sedang dikerjakan/menunggu keputusan review; `BLOCKED` terhenti oleh dependensi yang disebut; `COMPLETED` kriteria task telah dipenuhi.
+Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Status di tabel ini disinkronkan pada 2026-12-11 dan harus diperbarui bersama `PROGRESS.md` jika berubah. Arti status: `NOT STARTED` belum dikerjakan; `IN PROGRESS` sedang dikerjakan/menunggu keputusan review; `BLOCKED` terhenti oleh dependensi yang disebut; `COMPLETED` kriteria task telah dipenuhi.
 
 ## Fase 0 — Discovery dan Project Planning
 
@@ -35,11 +35,11 @@ Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Stat
 | ID | Prioritas | Task | Status | Kriteria keberhasilan |
 |---|---|---|---|---|
 | KB-01 | P0 | Migrasi dan model domain langsung | COMPLETED | Migration diterapkan pada database `hardcheck`; tabel relasi langsung dan 47 relasi terverifikasi |
-| KB-02 | P0 | CRUD komponen, kerusakan, gejala dan hubungan | IN PROGRESS | Halaman modul admin terpisah mengelola komponen, kerusakan, dan gejala; hubungan serta bobot dikelola pada modul kerusakan |
+| KB-02 | P0 | CRUD komponen, kerusakan, gejala dan hubungan | IN PROGRESS | Halaman modul terpisah mengelola komponen, kerusakan, dan gejala; admin dapat menghapus data tanpa dependensi, relasi yang tersisa memblokir penghapusan dengan pesan yang jelas, dan snapshot histori terjaga |
 | KB-03 | P0 | Penghapusan sumber, versi, skala tabel dan audit | COMPLETED | Migration diterapkan pada database `hardcheck`; metadata lama dan tabel terkait sudah dihapus |
 | KB-04 | P0 | Dashboard admin sederhana | IN PROGRESS | Dasbor menampilkan tautan terpisah ke modul komponen, kerusakan, dan gejala; daftar terkait dibatasi dengan scroll dan kontrol per gejala sejajar |
 | KB-05 | P0 | Seeder relasi langsung | IN PROGRESS | Seeder mengisi tabel relasi baru tanpa versi atau sumber; perlu dijalankan setelah migration |
-| KB-06 | P0 | Review dan approval tindakan solusi | BLOCKED | Hanya tindakan yang disetujui teknisi tampil; jumper PSU tidak dipublikasikan |
+| KB-06 | P0 | CRUD dan review solusi yang aman | BLOCKED | Delapan tindakan workbook disimpan sebagai draft pending/nonaktif dengan catatan tinjauan; K05/K06 dikecualikan. Hanya yang ditinjau teknisi kompeten, disetujui, aman, dan aktif tampil. PRE-05 masih menjadi blocker |
 
 ## Fase 4 — Inferensi dan konsultasi
 
@@ -49,7 +49,7 @@ Status task yang terkini hanya ditetapkan dalam [PROGRESS.md](PROGRESS.md). Stat
 | CON-01 | P0 | Wizard pemilihan gejala dan validasi konsultasi | IN PROGRESS | Checkbox satu kolom membuka pilihan tingkat pengalaman; pilihan naik sesuai urutan centang; nilai divalidasi server-side dan disimpan sebagai snapshot |
 | CON-02 | P0 | Persistensi hasil, evidence dan snapshots | IN PROGRESS | Jawaban/evidence/hasil/saran dan trace FC tersimpan dalam transaksi; migrasi JSON trace telah diterapkan lokal; snapshot gejala, aturan dan fakta terpisah; pemeriksaan ditunda |
 | CON-03 | P0 | Halaman hasil dan penjelasan | IN PROGRESS | CF, trace, konflik, peringatan keselamatan, dan snapshot gejala yang dipilih ditampilkan; pengurutan hasil memakai CASE dengan identifier `rank` ter-quote agar kompatibel dengan MySQL; review UI ditunda |
-| FC-01 | P0 | Inferensi Forward Chaining pada konsultasi | IN PROGRESS | Gejala terpilih memicu relasi gejala–kerusakan aktif dan menurunkan fakta secara otomatis; hanya relasi langsung tersedia |
+| FC-01 | P0 | Aturan Forward Chaining gejala ke gejala | IN PROGRESS | CRUD AND/OR dan inferensi berantai tersedia. `G25 ATAU G28 → G05` aktif sebagai rekomendasi implementasi yang diminta pemilik, bukan aturan eksplisit penelitian. QA masih diperlukan |
 | HIST-01 | P1 | Riwayat konsultasi user | IN PROGRESS | Daftar milik user aktif dengan filter status, ringkasan jawaban/indikasi, pagination, serta tautan hasil/lanjut; tidak bergantung pada versi |
 
 ## Fase 5 — Verifikasi, keamanan dan rilis

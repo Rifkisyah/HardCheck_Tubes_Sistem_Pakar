@@ -1,0 +1,61 @@
+{
+    "source": {
+        "workbook": "outputs/cf-data-review-2026-12-01/dataset-cf-review.xlsx",
+        "sheet": "Tinjauan Tindakan",
+        "study": "Sistem Pakar Diagnosa Kerusakan Komputer Dengan Algoritma Certainty Factor Pada Lab ICT Budi Luhur"
+    },
+    "excluded_rows": {
+        "K05": "Ditandai di luar cakupan hardware dalam workbook.",
+        "K06": "Workbook secara eksplisit menandai tindakan jumper PSU sebagai JANGAN TAMPILKAN."
+    },
+    "actions": [
+        {
+            "damage_code": "K01",
+            "title": "Tindakan sumber untuk Monitor Rusak",
+            "instructions": "Cek kabel power monitor dan kabel VGA; jika tidak ada perubahan, lapor supervisor dan lakukan permintaan barang",
+            "review_notes": "Tinjau agar langkah awal tetap eksternal dan non-invasif."
+        },
+        {
+            "damage_code": "K02",
+            "title": "Tindakan sumber untuk Memori Rusak",
+            "instructions": "Bersihkan pin kuningan RAM dengan penghapus/kain halus, bersihkan slot RAM, coba ganti slot; jika tetap tidak bisa, cek perangkat lain pada motherboard, lapor supervisor dan lakukan permintaan barang",
+            "review_notes": "Memerlukan akses internal. Tambahkan instruksi daya mati dan ESD atau arahkan ke teknisi."
+        },
+        {
+            "damage_code": "K03",
+            "title": "Tindakan sumber untuk Harddisk Rusak",
+            "instructions": "Lakukan checkdisk/defragment disk, backup data, instal ulang OS; jika masih bermasalah, lapor supervisor dan lakukan permintaan barang",
+            "review_notes": "Berisi tindakan software dan instal ulang OS. Tinjau risiko kehilangan data dan cakupan hardware."
+        },
+        {
+            "damage_code": "K04",
+            "title": "Tindakan sumber untuk VGA Rusak",
+            "instructions": "Bersihkan pin VGA card dan slotnya, coba display onboard motherboard; jika onboard menyala, lakukan permintaan barang ke supervisor",
+            "review_notes": "Memerlukan akses internal. Tambahkan instruksi daya mati dan ESD atau arahkan ke teknisi."
+        },
+        {
+            "damage_code": "K07",
+            "title": "Tindakan sumber untuk Prosesor Rusak",
+            "instructions": "Lakukan permintaan barang (jika bisa clock lebih tinggi); lebih sering ganti thermal paste",
+            "review_notes": "Memerlukan pemeriksaan teknisi. Jangan menjanjikan peningkatan clock atau menyarankan penggantian komponen tanpa validasi."
+        },
+        {
+            "damage_code": "K08",
+            "title": "Tindakan sumber untuk Motherboard Rusak",
+            "instructions": "Periksa kondisi semua perangkat, coba dengan perangkat yang menyala dari PC lain; jika tidak ada tanda menyala, lakukan permintaan barang ke supervisor",
+            "review_notes": "Memerlukan akses internal dan pemeriksaan teknisi. Tambahkan panduan daya mati dan ESD jika tindakan internal dipertahankan."
+        },
+        {
+            "damage_code": "K09",
+            "title": "Tindakan sumber untuk Keyboard Rusak",
+            "instructions": "Periksa slot USB pada motherboard, tukar keyboard dengan yang menyala dari PC lain; jika tidak berfungsi, lakukan permintaan barang ke supervisor",
+            "review_notes": "Tinjau agar pengguna memulai dari port USB eksternal dan tidak membuka perangkat."
+        },
+        {
+            "damage_code": "K10",
+            "title": "Tindakan sumber untuk Mouse Rusak",
+            "instructions": "Periksa slot USB pada motherboard, tukar mouse dengan yang menyala dari PC lain; jika tidak berfungsi, lakukan permintaan barang ke supervisor",
+            "review_notes": "Tinjau agar pengguna memulai dari port USB eksternal dan tidak membuka perangkat."
+        }
+    ]
+}

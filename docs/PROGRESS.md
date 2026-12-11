@@ -1,13 +1,13 @@
 # Progress Tracker — sumber status utama
 
-Terakhir diperbarui: 2026-12-10. Dokumen ini adalah **satu-satunya sumber status task**. Roadmap menjelaskan fase, prioritas dan acceptance criteria; jika status bertentangan, status pada berkas ini yang berlaku. Setiap task yang selesai harus memperbarui status di sini, catatan di [CHANGELOG.md](CHANGELOG.md), dan dokumen teknis yang terdampak.
+Terakhir diperbarui: 2026-12-11. Dokumen ini adalah **satu-satunya sumber status task**. Roadmap menjelaskan fase, prioritas dan acceptance criteria; jika status bertentangan, status pada berkas ini yang berlaku. Setiap task yang selesai harus memperbarui status di sini, catatan di [CHANGELOG.md](CHANGELOG.md), dan dokumen teknis yang terdampak.
 
 ## Ringkasan
 
 - Status task: 8 `COMPLETED`, 16 `IN PROGRESS`, 5 `BLOCKED`, 0 `NOT STARTED`.
-- Tahap saat ini: penyederhanaan pengelolaan katalog dan migrasi skema; QA tetap dilewati sesuai arahan pemilik.
+- Tahap saat ini: solusi sumber telah dimuat sebagai draft aman untuk ditinjau; pemetaan Forward Chaining antarpenelitian belum memiliki relasi setara, sehingga tidak ada aturan sumber yang diarang.
 - Tingkat pengalaman user memakai empat nilai positif dari skala yang sudah ada; nilai disimpan server-side dan tidak ditampilkan.
-- Migration penyederhanaan sudah diterapkan pada database lokal `hardcheck`; 47 hubungan gejala–kerusakan berpindah ke `damage_symptom_rules`, dan tabel metadata lama tidak lagi tercantum. Seeder langsung belum dijalankan ulang.
+- Migration penyederhanaan, aturan Forward Chaining, FK snapshot gejala, dan catatan review solusi sudah diterapkan pada database lokal `hardcheck`; 47 hubungan gejala–kerusakan tersedia dan delapan solusi sumber diimpor dalam status pending/nonaktif. Jawaban historis tetap mempertahankan teks saat gejala dihapus.
 
 ## Status task otoritatif
 
@@ -27,16 +27,16 @@ Terakhir diperbarui: 2026-12-10. Dokumen ini adalah **satu-satunya sumber status
 | UI-01 | P1 | Layout publik, user dan admin responsif | IN PROGRESS | Navigasi responsif memberi user tautan langsung ke konsultasi; halaman awal, wizard, hasil dan halaman error 403/404/419/429/500/503 berbahasa Indonesia tersedia; review visual belum selesai |
 | DASH-01 | P1 | Dashboard dan profil | IN PROGRESS | Dashboard user/admin dan navigasi responsif tersedia; kartu keselamatan user menjelaskan batas hasil serta larangan listrik dengan bahasa awam. Profil dapat memperbarui identitas dan kata sandi melalui verifikasi kata sandi saat ini, konfirmasi, serta throttle. Review visual dan uji ditunda sesuai arahan |
 | KB-01 | P0 | Migrasi dan model domain langsung | COMPLETED | Migration diterapkan pada database `hardcheck`; 47 relasi dipindahkan; tabel, indeks unik pasangan, bobot CF, dan foreign key terverifikasi |
-| KB-02 | P0 | CRUD komponen, kerusakan, gejala dan relasi | IN PROGRESS | Modul komponen, kerusakan, dan gejala memiliki halaman terpisah; hubungan gejala dikelola pada halaman kerusakan; pemeriksaan alur ditunda |
+| KB-02 | P0 | CRUD komponen, kerusakan, gejala dan relasi | IN PROGRESS | Modul terpisah dan penghapusan berurutan tersedia; dependensi mencegah penghapusan yang merusak relasi, snapshot jawaban tetap disimpan; pemeriksaan alur ditunda |
 | KB-03 | P0 | Hapus sumber, versi, skala tabel, dan audit | COMPLETED | Tabel/kolom metadata lama dihapus oleh migration yang sudah diterapkan pada database `hardcheck` |
 | KB-04 | P0 | Dashboard dan alur katalog admin sederhana | IN PROGRESS | Dashboard mengarah ke modul terpisah; daftar kerusakan dan gejala memiliki container scroll; kontrol bobot/status/simpan/lepas disusun sejajar; pemeriksaan browser ditunda |
 | KB-05 | P0 | Seeder katalog dan relasi langsung | IN PROGRESS | Seeder sudah diarahkan ke relasi langsung; belum dijalankan setelah migration baru |
-| KB-06 | P0 | Review/approval tindakan solusi | BLOCKED | Ikuti PRE-05; tindakan belum ditinjau tidak ditampilkan |
+| KB-06 | P0 | Review/approval tindakan solusi | BLOCKED | Delapan tindakan workbook (K01–K04, K07–K10) tersedia sebagai draft dengan catatan review; K05 di luar cakupan dan K06 jumper tidak diimpor. Admin dapat mengelola solusi, tetapi aktivasi aman tetap menunggu tinjauan teknisi sesuai PRE-05 |
 | CF-01 | P0 | Kalkulator CF murni | IN PROGRESS | Implementasi signed CF dan jejak langkah dibuat; kapasitas `step_status` diperluas ke `LONGTEXT` agar rumus tidak terpotong. Menunggu verifikasi yang dilewati sesuai arahan |
 | CON-01 | P0 | Wizard konsultasi dan validasi gejala | IN PROGRESS | User mencari gejala satu kolom; checkbox membuka kartu tingkat pengalaman; pilihan divalidasi server-side; gejala terpilih naik sesuai urutan centang. Implementasi belum diuji |
 | CON-02 | P0 | Persistensi hasil, evidence dan snapshot | IN PROGRESS | Service menyimpan jawaban/evidence/hasil/trace inferensi otomatis dalam transaksi; `step_status` `LONGTEXT`; migrasi `forward_chaining_trace` sudah diterapkan pada database lokal; pengujian ditunda |
 | CON-03 | P0 | Hasil dan penjelasan | IN PROGRESS | User melihat gejala awal, temuan baru, ringkasan proses, dan skor kekuatan indikasi 0–100 di daftar scrollable. Nilai CF asli, bobot admin, trace teknis dan langkah hitung disembunyikan; pemeriksaan UI ditunda |
-| FC-01 | P0 | Inferensi dan fakta turunan Forward Chaining | IN PROGRESS | Pohon sumber kedua penelitian didokumentasikan di REASONING-TREE.md. Gejala terpilih memicu relasi langsung CF; rantai fakta perantara menunggu aturan tervalidasi. Uji dilewati sesuai arahan |
+| FC-01 | P0 | Inferensi dan fakta turunan Forward Chaining | IN PROGRESS | Operator AND/OR tersedia; aturan aktif `G25 ATAU G28 → G05` tersimpan dengan CF aturan 1.0 dan mengambil keyakinan premis tertinggi agar kesimpulan tidak ganda. Label admin memakai presenter gejala user; pencarian tersedia pada syarat dan kesimpulan. Rule ini rekomendasi implementasi yang diminta pemilik, bukan rule eksplisit penelitian. Uji/browser dilewati sesuai arahan |
 | HIST-01 | P1 | Riwayat konsultasi | IN PROGRESS | Riwayat dibatasi ke sesi milik user, dapat difilter berdasarkan status, menampilkan jumlah jawaban/indikasi positif, dan menyediakan tautan hasil atau lanjut; tidak menampilkan versi. Uji ditunda |
 | SEC-01 | P0 | Pemeriksaan checklist keamanan | IN PROGRESS | Proteksi role/ownership, header dasar, CSP production, HSTS HTTPS, dan cookie Secure production diterapkan. Checklist serta review konfigurasi deploy belum diselesaikan; sistem tidak menyimpan audit perubahan |
 | QA-01 | P0 | Verifikasi kalkulator, alur, akses dan DB | BLOCKED | Uji lanjutan dilewati atas arahan pemilik; pembuka: izin melanjutkan test/QA end-to-end. Pemeriksaan terdahulu: migrasi/index, seed, smoke check CF dan halaman utama/Login/Daftar; alur submit dan otorisasi belum lengkap |

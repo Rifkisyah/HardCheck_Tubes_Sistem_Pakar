@@ -40,6 +40,8 @@
                                 <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.components.index') }}">Komponen</a>
                                 <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.damages.index') }}">Kerusakan</a>
                                 <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.symptoms.index') }}">Gejala</a>
+                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.forward-rules.index') }}">Aturan gejala</a>
+                                <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.solutions.index') }}">Solusi</a>
                                 <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.users.index') }}">Akun dan role</a>
                             </div>
                         </details>
@@ -72,6 +74,8 @@
                             <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.components.index') }}">Komponen</a>
                             <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.damages.index') }}">Kerusakan</a>
                             <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.symptoms.index') }}">Gejala</a>
+                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.forward-rules.index') }}">Aturan gejala</a>
+                            <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.solutions.index') }}">Solusi</a>
                             <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('admin.users.index') }}">Akun dan role</a>
                         @endif
                         <a class="flex min-h-11 items-center rounded-[16px] px-4 py-2.5 font-medium text-[#1E293B] transition-colors hover:bg-[#0284C7]/10 hover:text-[#0284C7]" href="{{ route('profile.edit') }}">Profil</a>

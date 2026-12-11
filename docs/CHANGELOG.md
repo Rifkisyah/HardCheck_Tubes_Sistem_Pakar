@@ -2,6 +2,55 @@
 
 Perubahan penting pada data dan dokumentasi dicatat di sini. Status pekerjaan tetap bersumber dari [PROGRESS.md](PROGRESS.md). Tanggal memakai kalender Asia/Jakarta.
 
+## 2026-12-11 — Samakan label dan pencarian aturan gejala admin
+
+- Menggunakan label ramah pengguna yang sama dengan konsultasi pada daftar syarat, kesimpulan, dan ringkasan aturan admin.
+- Menambahkan pencarian untuk gejala syarat dan kesimpulan pada form tambah maupun edit; pencarian juga mencocokkan kode tanpa menampilkannya sebagai nama gejala.
+- Memperbarui status FC-01. Halaman Blade dikompilasi dan bundel frontend dibangun.
+
+## 2026-12-11 — Aturan beep OR disimpan dan diaktifkan
+
+- Menambahkan operator kondisi AND/OR pada aturan Forward Chaining. OR memakai nilai keyakinan tertinggi dari gejala syarat yang tersedia sehingga variasi beep tidak menambah keyakinan ganda.
+- Menyimpan aturan aktif `G25 ATAU G28 → G05` dengan CF aturan `1.0`: bunyi beep panjang atau beep berulang menghasilkan fakta umum alarm/beep BIOS.
+- Aturan ini diminta pemilik proyek dan merupakan generalisasi implementasi, bukan aturan eksplisit penelitian. Karena G05 juga mendukung indikasi prosesor, hasil dapat menambahkan indikasi prosesor; catatan tersebut didokumentasikan.
+- Migration, seeder idempotent, antarmuka operator, mesin inferensi, dan dokumentasi database/sistem pakar diperbarui. Uji aplikasi tidak dijalankan sesuai arahan.
+
+## 2026-12-11 — Rekomendasi crosswalk istilah beep
+
+- Menetapkan padanan istilah Ma’mun G006 “terdengar bunyi beep” ↔ gejala CF G05 “Alarm BIOS berbunyi” sebagai crosswalk untuk menyelaraskan istilah katalog, bukan aturan inferensi.
+- G25 (beep panjang) dan G28 (beep berulang) dipertahankan terpisah karena lebih spesifik. Aturan Ma’mun pada cabang beep membutuhkan pemeriksaan G002–G005 dan menghasilkan tindakan D04, bukan fakta gejala baru.
+- Tidak menambahkan aturan FC aktif dari kedua penelitian karena tidak ada relasi gejala-ke-gejala yang didukung sumber. Memperbarui desain sistem pakar, pohon penalaran, dan catatan status FC-01.
+
+## 2026-12-11 — Kandidat fakta beep untuk validasi pakar
+
+- Mendokumentasikan kandidat `G25 ATAU G28 → G05`: gejala beep panjang atau beep berulang dapat diringkas menjadi gejala bunyi beep umum. Ini kandidat semantik, bukan aturan yang tertulis pada penelitian dan belum diaktifkan.
+- Menahan aktivasi karena relasi CF sumber G25/G28 mendukung Memori, sedangkan G05 mendukung Prosesor; fakta turunan dapat mengubah hasil diagnosis. Skema FC saat ini juga hanya mendukung AND, belum OR dengan deduplikasi kesimpulan.
+- Memperbarui pohon penalaran, desain sistem pakar, dan PROGRESS. FC-01 tetap `IN PROGRESS` sampai teknisi memvalidasi semantik serta dampak diagnosis.
+
+## 2026-12-11 — Import panduan sumber dan pemeriksaan aturan FC
+
+- Menambahkan `review_notes` pada solusi dan seeder idempotent dari sheet `Tinjauan Tindakan` di workbook audit awal. Delapan tindakan K01–K04/K07–K10 ditambahkan persis sebagai draft `pending`, `review_required`, dan nonaktif beserta catatan tinjauan sumber.
+- K05 tidak diimpor karena di luar cakupan hardware; K06 tidak diimpor karena workbook menandai tindakan jumper PSU “JANGAN TAMPILKAN”. Seeder tidak menimpa solusi yang sudah ada.
+- Memeriksa aturan dari kedua PDF: penelitian CF memberi gejala→kerusakan, sementara Ma’mun memberi pertanyaan pemeriksaan dan cabang Ya/Tidak menuju tindakan/diagnosis, bukan fakta gejala baru yang setara. Tidak ada rule Forward Chaining yang dimasukkan dari sumber supaya tidak membuat pemetaan sendiri dan tetap mengikuti keputusan pemilik “hanya relasi setara”.
+- Memperbarui REASONING-TREE, desain expert system/database, roadmap, dan PROGRESS. Migration review_notes dan seeder diterapkan ke database lokal; uji/browser tidak dijalankan sesuai arahan.
+
+## 2026-12-11 — Modul solusi dan penghapusan katalog
+
+- Menambahkan modul admin Solusi untuk membuat, mengedit, mengaktifkan setelah persetujuan keselamatan, dan menghapus solusi yang dihubungkan ke kerusakan.
+- Solusi baru default menunggu tinjauan dan nonaktif. Solusi hanya disalin ke hasil konsultasi baru ketika admin mengonfirmasi tinjauan teknisi, status disetujui, keamanan aman, dan solusi aktif. Halaman hasil menjelaskan jika panduan aman belum tersedia.
+- Menambahkan penghapusan komponen, kerusakan, dan gejala dengan konfirmasi. Komponen dengan kerusakan, kerusakan dengan relasi/solusi, dan gejala dengan relasi/aturan harus dibersihkan dulu; aplikasi menolak penghapusan yang akan merusak relasi.
+- Migration menjadikan `diagnosis_answers.symptom_id` nullable dengan `ON DELETE SET NULL`, sehingga teks snapshot konsultasi lama tetap terjaga saat gejala dihapus. Snapshot solusi/kerusakan juga dipertahankan.
+- Memperbarui Overview, PRD, arsitektur, desain database, panduan UI, checklist keamanan, roadmap, dan PROGRESS. KB-06 tetap `BLOCKED` sampai review teknisi kompeten dilakukan; uji dan browser dilewati sesuai arahan.
+
+## 2026-12-11 — Forward Chaining gejala-ke-gejala dinamis
+
+- Menambahkan modul admin **Aturan gejala** untuk mengelola satu atau beberapa gejala syarat (AND), gejala kesimpulan yang sudah ada di katalog, kekuatan aturan, dan status aktif.
+- Menambahkan tabel `forward_chaining_rules` dan `forward_chaining_rule_conditions`, plus penanda `diagnosis_evidence.is_inferred` agar bukti dari gejala pilihan dan gejala simpulan dapat dibedakan.
+- Mesin menerapkan aturan berulang kali sampai tidak ada gejala baru. Keyakinan fakta turunan dihitung dari nilai terendah syarat dikali bobot aturan; fakta turunan yang memiliki relasi kerusakan aktif ikut dalam penghitungan CF diagnosis.
+- Aturan duplikat, kesimpulan diri sendiri, dan siklus inferensi ditolak. Gejala syarat/kesimpulan selalu memilih entri katalog; relasi baru tidak ditebak atau ditambahkan otomatis.
+- Belum ada aturan hardware yang dimasukkan karena relasi perlu divalidasi terhadap data sumber. Uji dan pemeriksaan browser dilewati sesuai arahan; FC-01 tetap `IN PROGRESS`.
+- Memperbarui Overview, PRD, arsitektur, ERD/database, desain expert system, UI/UX, checklist keamanan, roadmap, dan PROGRESS.
+
 ## 2026-12-10 — Penyederhanaan admin dan skema data
 
 - Admin kini diarahkan ke katalog komponen, kerusakan, gejala, dan hubungan gejalanya. Halaman, route, controller, dan model sumber, versi basis pengetahuan, publish, serta audit perubahan dihapus.

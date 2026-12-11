@@ -83,6 +83,19 @@ class KnowledgeCatalogController extends Controller
         return back()->with('status', 'Komponen berhasil diperbarui.');
     }
 
+    public function destroyComponent(HardwareComponent $component): RedirectResponse
+    {
+        if ($component->damageHypotheses()->exists()) {
+            throw ValidationException::withMessages([
+                'component' => 'Komponen masih memiliki data kerusakan. Hapus data kerusakan terkait terlebih dahulu.',
+            ]);
+        }
+
+        $component->delete();
+
+        return back()->with('status', 'Komponen berhasil dihapus.');
+    }
+
     public function storeDamage(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -116,6 +129,25 @@ class KnowledgeCatalogController extends Controller
         return back()->with('status', 'Kerusakan berhasil diperbarui.');
     }
 
+    public function destroyDamage(DamageHypothesis $damage): RedirectResponse
+    {
+        if ($damage->symptomRules()->exists()) {
+            throw ValidationException::withMessages([
+                'damage' => 'Kerusakan masih memiliki gejala. Lepaskan hubungan gejala terlebih dahulu.',
+            ]);
+        }
+
+        if ($damage->solutions()->exists()) {
+            throw ValidationException::withMessages([
+                'damage' => 'Kerusakan masih memiliki solusi. Hapus solusi terkait terlebih dahulu.',
+            ]);
+        }
+
+        $damage->delete();
+
+        return back()->with('status', 'Data kerusakan berhasil dihapus. Snapshot hasil konsultasi lama tetap tersimpan.');
+    }
+
     public function storeSymptom(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -145,6 +177,25 @@ class KnowledgeCatalogController extends Controller
         }
 
         return back()->with('status', 'Gejala berhasil diperbarui.');
+    }
+
+    public function destroySymptom(Symptom $symptom): RedirectResponse
+    {
+        if ($symptom->damageSymptomRules()->exists()) {
+            throw ValidationException::withMessages([
+                'symptom' => 'Gejala masih terhubung ke kerusakan. Lepaskan hubungan tersebut terlebih dahulu.',
+            ]);
+        }
+
+        if ($symptom->forwardChainingConditions()->exists() || $symptom->forwardChainingConclusions()->exists()) {
+            throw ValidationException::withMessages([
+                'symptom' => 'Gejala masih digunakan pada aturan gejala. Hapus atau ubah aturan terkait terlebih dahulu.',
+            ]);
+        }
+
+        $symptom->delete();
+
+        return back()->with('status', 'Gejala berhasil dihapus. Riwayat konsultasi lama tetap tersimpan sebagai snapshot.');
     }
 
     public function storeDamageSymptom(Request $request, DamageHypothesis $damage): RedirectResponse

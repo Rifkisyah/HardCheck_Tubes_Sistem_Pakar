@@ -15,11 +15,13 @@
         <p class="mt-2 max-w-3xl leading-relaxed text-[#475569]">@if ($module === 'components') Kelola daftar komponen yang digunakan pada perangkat. @elseif ($module === 'damages') Kelola kerusakan dan hubungkan gejala yang sesuai. @else Kelola gejala yang dapat dihubungkan ke beberapa kerusakan. @endif</p>
     </div>
 
-    <nav class="grid gap-2 rounded-[24px] border border-white/75 bg-white/45 p-2 sm:grid-cols-3" aria-label="Modul katalog admin">
+    <nav class="grid gap-2 rounded-[24px] border border-white/75 bg-white/45 p-2 sm:grid-cols-2 xl:grid-cols-5" aria-label="Modul admin">
         @foreach ([
             ['components', 'Komponen', 'admin.components.index'],
             ['damages', 'Kerusakan', 'admin.damages.index'],
             ['symptoms', 'Gejala', 'admin.symptoms.index'],
+            ['rules', 'Aturan gejala', 'admin.forward-rules.index'],
+            ['solutions', 'Solusi', 'admin.solutions.index'],
         ] as [$moduleKey, $moduleName, $routeName])
             <a class="{{ $module === $moduleKey ? 'clay-btn clay-btn-primary' : 'clay-btn clay-btn-secondary' }} min-h-11 justify-center px-4 text-sm" href="{{ route($routeName) }}" @if ($module === $moduleKey) aria-current="page" @endif>{{ $moduleName }}</a>
         @endforeach
@@ -61,10 +63,16 @@
                             <span class="text-xs font-medium text-[#475569]">{{ $hardwareComponent->damage_hypotheses_count }} hipotesis</span>
                         </div>
                     </div>
-                    <button class="clay-btn clay-btn-secondary h-11 shrink-0 px-4 text-xs" type="button" data-modal-open="edit-component-{{ $hardwareComponent->id }}">
-                        <x-clay.icon name="edit" class="size-3.5" />
-                        <span>Edit</span>
-                    </button>
+                    <div class="flex shrink-0 gap-2">
+                        <button class="clay-btn clay-btn-secondary h-11 px-4 text-xs" type="button" data-modal-open="edit-component-{{ $hardwareComponent->id }}">
+                            <x-clay.icon name="edit" class="size-3.5" />
+                            <span>Edit</span>
+                        </button>
+                        <form method="POST" action="{{ route('admin.catalog.components.destroy', $hardwareComponent) }}" data-confirm-message="Hapus komponen {{ $hardwareComponent->name }}? Komponen yang masih memiliki data kerusakan tidak dapat dihapus.">
+                            @csrf @method('DELETE')
+                            <button class="clay-btn clay-btn-secondary h-11 px-4 text-xs text-rose-800" type="submit">Hapus</button>
+                        </form>
+                    </div>
                 </article>
 
                 <x-clay.modal id="edit-component-{{ $hardwareComponent->id }}" title="Edit komponen {{ $hardwareComponent->code }}" subtitle="Perbarui kode, nama, deskripsi, atau status aktif komponen.">
@@ -157,10 +165,16 @@
                     <div class="mt-3 space-y-3 border-t border-white/70 bg-white/25 p-3 sm:p-5">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <h3 class="font-display font-bold text-[#1E293B]">Gejala untuk {{ $damage->name }}</h3>
-                            <button class="clay-btn clay-btn-secondary h-10 shrink-0 px-3 text-xs sm:px-4" type="button" data-modal-open="edit-damage-{{ $damage->id }}">
-                                <x-clay.icon name="edit" class="size-3.5" />
-                                <span>Edit kerusakan</span>
-                            </button>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="clay-btn clay-btn-secondary h-10 shrink-0 px-3 text-xs sm:px-4" type="button" data-modal-open="edit-damage-{{ $damage->id }}">
+                                    <x-clay.icon name="edit" class="size-3.5" />
+                                    <span>Edit kerusakan</span>
+                                </button>
+                                <form method="POST" action="{{ route('admin.catalog.damages.destroy', $damage) }}" data-confirm-message="Hapus data kerusakan {{ $damage->name }}? Lepaskan gejala dan hapus solusi terkait terlebih dahulu.">
+                                    @csrf @method('DELETE')
+                                    <button class="clay-btn clay-btn-secondary h-10 px-3 text-xs text-rose-800" type="submit">Hapus</button>
+                                </form>
+                            </div>
                         </div>
                         <div class="h-[20rem] max-h-[65vh] overflow-y-auto overscroll-contain rounded-[18px] border border-white/80 bg-white/35 p-2.5 sm:p-3" tabindex="0" aria-label="Daftar gejala untuk {{ $damage->name }} yang dapat digulir">
                             <div class="space-y-2.5">
@@ -307,10 +321,16 @@
                             <span class="text-xs font-medium text-[#475569]">{{ $symptom->damage_symptom_rules_count }} kerusakan terkait</span>
                         </div>
                     </div>
-                    <button class="clay-btn clay-btn-secondary h-11 shrink-0 px-4 text-xs" type="button" data-modal-open="edit-symptom-{{ $symptom->id }}">
-                        <x-clay.icon name="edit" class="size-3.5" />
-                        <span>Edit</span>
-                    </button>
+                    <div class="flex shrink-0 gap-2">
+                        <button class="clay-btn clay-btn-secondary h-11 px-4 text-xs" type="button" data-modal-open="edit-symptom-{{ $symptom->id }}">
+                            <x-clay.icon name="edit" class="size-3.5" />
+                            <span>Edit</span>
+                        </button>
+                        <form method="POST" action="{{ route('admin.catalog.symptoms.destroy', $symptom) }}" data-confirm-message="Hapus gejala {{ $symptom->code }}? Lepaskan seluruh hubungan dan hapus aturan gejala terkait terlebih dahulu.">
+                            @csrf @method('DELETE')
+                            <button class="clay-btn clay-btn-secondary h-11 px-4 text-xs text-rose-800" type="submit">Hapus</button>
+                        </form>
+                    </div>
                 </article>
 
                 <x-clay.modal id="edit-symptom-{{ $symptom->id }}" title="Edit gejala {{ $symptom->code }}" subtitle="Gunakan bahasa gejala yang mudah diamati pengguna.">

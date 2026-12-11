@@ -39,12 +39,12 @@
         @endif
     </section>
 
-    @if (($session->forward_chaining_trace['format'] ?? null) === 'symptom_rule_trace_v2')
+    @if (in_array($session->forward_chaining_trace['format'] ?? null, ['symptom_rule_trace_v2', 'forward_chaining_trace_v3'], true))
         <section class="grid gap-5 md:grid-cols-2" aria-label="Temuan dari gejala pilihan">
             <article class="rounded-[24px] border border-sky-200/80 bg-sky-50/80 p-6 shadow-glassCard">
                 <h2 class="font-display text-lg font-extrabold text-[#1E293B]">Temuan baru</h2>
                 @if ($session->forward_chaining_trace['new_facts'] === [])
-                    <p class="mt-3 text-sm leading-relaxed text-[#475569]">Belum ditemukan kemungkinan masalah yang cukup sesuai dengan gejala pilihan Anda.</p>
+                    <p class="mt-3 text-sm leading-relaxed text-[#475569]">Belum ada gejala tambahan yang dapat disimpulkan dari pilihan Anda.</p>
                 @else
                     <ul class="mt-3 space-y-2">
                         @foreach ($session->forward_chaining_trace['new_facts'] as $fact)
@@ -57,11 +57,17 @@
             <article class="rounded-[24px] border border-amber-200/80 bg-amber-50/80 p-6 shadow-glassCard">
                 <h2 class="font-display text-lg font-extrabold text-[#1E293B]">Bagaimana temuan ini didapat</h2>
                 @if ($session->forward_chaining_trace['process_steps'] === [])
-                    <p class="mt-3 text-sm leading-relaxed text-[#475569]">Belum ada kecocokan yang cukup untuk melanjutkan.</p>
+                    <p class="mt-3 text-sm leading-relaxed text-[#475569]">Belum ditemukan gejala tambahan dari gejala yang Anda pilih.</p>
                 @else
                     <ol class="mt-3 space-y-2 text-sm leading-relaxed text-[#334155]">
                         @foreach ($session->forward_chaining_trace['process_steps'] as $step)
-                            <li class="rounded-xl bg-white/80 p-3">Gejala “{{ $step['from'] }}” mengarah pada kemungkinan {{ $step['to'] }}.</li>
+                            <li class="rounded-xl bg-white/80 p-3">
+                                @if (($session->forward_chaining_trace['format'] ?? null) === 'forward_chaining_trace_v3')
+                                    Gejala {{ $step['from'] }} membantu menyimpulkan gejala “{{ $step['to'] }}”.
+                                @else
+                                    Gejala “{{ $step['from'] }}” mengarah pada kemungkinan {{ $step['to'] }}.
+                                @endif
+                            </li>
                         @endforeach
                     </ol>
                 @endif
@@ -117,6 +123,8 @@
                                     @endforeach
                                 </ul>
                             </div>
+                        @else
+                            <p class="mt-6 rounded-[18px] border border-sky-100 bg-sky-50/75 p-4 text-sm leading-relaxed text-[#475569]">Belum ada panduan aman yang tersimpan untuk konsultasi ini.</p>
                         @endif
                     </article>
                 @endforeach

@@ -29,7 +29,9 @@ Form ganti sandi pada profil mewajibkan sandi saat ini, konfirmasi sandi baru mi
 
 - [ ] Hubungan gejala–kerusakan unik; kerusakan, gejala, komponen, dan bobot divalidasi server-side.
 - [ ] Bobot CF pakar dibatasi `[-1,1]`; user tidak dapat mengubah relasi katalog.
+- [ ] Aturan gejala hanya dapat diubah admin; gejala harus aktif, bobot aturan `0.01–1`, kombinasi duplikat dan siklus inferensi ditolak.
 - [ ] Hanya saran aktif yang telah dinyatakan aman yang dapat muncul.
+- [ ] Solusi baru default tidak aktif dan menunggu tinjauan; penyetujuan perlu konfirmasi bahwa teknisi kompeten sudah meninjau; edit/delete dibatasi pada admin.
 - [ ] Perhitungan deterministik berjalan di server; presisi antara dipertahankan; kondisi +1/-1 dinyatakan konflik.
 - [ ] Hasil menyimpan input, nama, evidence, dan saran snapshots sehingga perubahan katalog tidak mengubah histori.
 - [ ] Instruksi “jumper PSU” dan saran yang belum direview tidak dapat diterbitkan ke User.

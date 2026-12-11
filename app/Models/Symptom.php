@@ -26,4 +26,14 @@ class Symptom extends Model
             ->withPivot(['cf_expert', 'is_active'])
             ->withTimestamps();
     }
+
+    public function forwardChainingConditions(): HasMany
+    {
+        return $this->hasMany(ForwardChainingRuleCondition::class);
+    }
+
+    public function forwardChainingConclusions(): HasMany
+    {
+        return $this->hasMany(ForwardChainingRule::class, 'conclusion_symptom_id');
+    }
 }

@@ -151,6 +151,43 @@ if (selectionForm) {
     filterSymptoms();
 }
 
+const symptomFilterGroups = document.querySelectorAll('[data-symptom-filter]');
+const normalizeFilterText = (value) => value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('id');
+
+symptomFilterGroups.forEach((group) => {
+    const input = group.querySelector('[data-symptom-filter-input]');
+    const list = group.querySelector('[data-symptom-filter-list]');
+    const emptyMessage = group.querySelector('[data-symptom-filter-empty]');
+
+    if (!input || !list) {
+        return;
+    }
+
+    const filterItems = () => {
+        const searchText = normalizeFilterText(input.value.trim());
+        let matchingCount = 0;
+
+        list.querySelectorAll('[data-symptom-filter-item]').forEach((item) => {
+            const searchableText = normalizeFilterText(item.dataset.searchText || item.textContent || '');
+            const matches = searchText === '' || searchableText.includes(searchText);
+            const isSelected = item instanceof HTMLOptionElement
+                ? item.selected
+                : Boolean(item.querySelector('input[type="checkbox"]')?.checked);
+
+            item.hidden = !matches && !isSelected;
+            matchingCount += matches ? 1 : 0;
+        });
+
+        emptyMessage?.classList.toggle('hidden', matchingCount > 0);
+    };
+
+    input.addEventListener('input', filterItems);
+    filterItems();
+});
+
 /* Clay Modal Popups (<dialog>) */
 document.addEventListener('click', (event) => {
     const openTrigger = event.target.closest('[data-modal-open]');

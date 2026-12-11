@@ -31,11 +31,13 @@
         @endforeach
     </section>
 
-    <section class="grid gap-4 lg:grid-cols-3" aria-label="Modul pengelolaan data">
+    <section class="grid gap-4 lg:grid-cols-2 2xl:grid-cols-5" aria-label="Modul pengelolaan data">
         @foreach ([
             ['Komponen', 'Kelola daftar bagian komputer.', 'cpu', 'admin.components.index'],
             ['Kerusakan', 'Kelola kerusakan dan gejala terkait.', 'alert-triangle', 'admin.damages.index'],
             ['Gejala', 'Kelola daftar gejala yang dapat dipilih.', 'activity', 'admin.symptoms.index'],
+            ['Aturan gejala', 'Atur gejala yang dapat disimpulkan otomatis.', 'sliders', 'admin.forward-rules.index'],
+            ['Solusi', 'Isi dan kelola panduan untuk setiap kerusakan.', 'check', 'admin.solutions.index'],
         ] as [$title, $description, $icon, $routeName])
             <x-clay.card class="flex h-full flex-col p-5">
                 <span class="clay-orb size-11 bg-gradient-to-br from-sky-400 to-blue-600" aria-hidden="true">
